@@ -1,0 +1,65 @@
+{
+  "name": "codefuel",
+  "displayName": "CodeFuel — 程序员加油站",
+  "description": "Programmer health companion - pomodoro timer, water reminder, sedentary alert",
+  "version": "0.0.1",
+  "publisher": "codefuel",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "codefuel.start",
+        "title": "CodeFuel: Start Timer"
+      },
+      {
+        "command": "codefuel.stop",
+        "title": "CodeFuel: Stop Timer"
+      },
+      {
+        "command": "codefuel.showPanel",
+        "title": "CodeFuel: Show Panel"
+      }
+    ],
+    "configuration": {
+      "title": "CodeFuel",
+      "properties": {
+        "codefuel.focusMin": {
+          "type": "number",
+          "default": 25,
+          "minimum": 1,
+          "maximum": 120,
+          "description": "专注时长（分钟）"
+        },
+        "codefuel.breakMin": {
+          "type": "number",
+          "default": 5,
+          "minimum": 1,
+          "maximum": 60,
+          "description": "休息时长（分钟）"
+        },
+        "codefuel.waterReminder": {
+          "type": "boolean",
+          "default": true,
+          "description": "启用喝水提醒（每 45 分钟）"
+        },
+        "codefuel.sedentaryAlert": {
+          "type": "boolean",
+          "default": true,
+          "description": "启用久坐提醒（30 分钟无操作后）"
+        }
+      }
+    }
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.80.0"
+  }
+}

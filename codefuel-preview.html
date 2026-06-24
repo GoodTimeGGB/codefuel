@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeFuel 浏览器插件预览</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg-primary:#0a0e1a;--bg-secondary:#111827;--bg-card:rgba(17,24,39,0.7);
+  --accent-green:#00e68a;--accent-cyan:#00d4ff;--accent-purple:#a855f7;--accent-orange:#f59e0b;
+  --text-primary:#e2e8f0;--text-secondary:#94a3b8;--text-muted:#64748b;
+  --border:rgba(100,116,139,0.2);--transition:all 0.25s ease;
+}
+body{font-family:'Noto Sans SC',sans-serif;background:var(--bg-primary);color:var(--text-primary);min-height:100vh;overflow-x:hidden}
+.bg-grid{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(0,230,138,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,230,138,0.03) 1px,transparent 1px);background-size:60px 60px}
+.bg-glow{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0}
+.bg-glow-1{width:400px;height:400px;background:rgba(0,230,138,0.06);top:-5%;right:10%}
+.bg-glow-2{width:300px;height:300px;background:rgba(0,212,255,0.04);bottom:10%;left:5%}
+
+.page{position:relative;z-index:1;padding:40px 20px;max-width:900px;margin:0 auto}
+.page-header{text-align:center;margin-bottom:40px}
+.page-header h1{font-size:32px;font-weight:900;margin-bottom:8px}
+.page-header h1 span{background:linear-gradient(135deg,var(--accent-green),var(--accent-cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.page-header p{font-size:14px;color:var(--text-secondary)}
+
+.demo-wrap{display:flex;gap:32px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+
+/* Browser mockup */
+.browser-mock{background:var(--bg-secondary);border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.4);width:800px;max-width:100%}
+.browser-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(0,0,0,0.3);border-bottom:1px solid var(--border)}
+.browser-dots{display:flex;gap:6px}
+.browser-dots span{width:10px;height:10px;border-radius:50%}
+.browser-dots span:nth-child(1){background:#ef4444}
+.browser-dots span:nth-child(2){background:#f59e0b}
+.browser-dots span:nth-child(3){background:#22c55e}
+.browser-url{flex:1;height:28px;background:rgba(0,0,0,0.3);border-radius:14px;display:flex;align-items:center;padding:0 14px;font-size:12px;color:var(--text-muted);font-family:'JetBrains Mono',monospace}
+.browser-toolbar{display:flex;align-items:center;gap:4px;padding:6px 14px;background:rgba(0,0,0,0.15);border-bottom:1px solid var(--border)}
+.ext-icon{width:28px;height:28px;border-radius:6px;background:rgba(0,230,138,0.1);border:1px solid rgba(0,230,138,0.3);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:var(--transition)}
+.ext-icon:hover{background:rgba(0,230,138,0.2)}
+.ext-icon svg{width:16px;height:16px}
+.ext-badge{position:absolute;top:-4px;right:-4px;background:var(--accent-green);color:var(--bg-primary);font-size:9px;font-weight:700;font-family:'JetBrains Mono',monospace;padding:1px 5px;border-radius:8px;min-width:16px;text-align:center}
+.ext-separator{width:1px;height:20px;background:var(--border);margin:0 4px}
+.browser-content{height:400px;background:var(--bg-primary);padding:20px;overflow:hidden;position:relative}
+.browser-content::before{content:'GitHub Project';font-size:18px;font-weight:700;color:var(--text-secondary);display:block;margin-bottom:12px}
+.code-mock{font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.8;color:var(--text-muted)}
+.code-mock .kw{color:var(--accent-purple)}.code-mock .fn{color:var(--accent-cyan)}.code-mock .str{color:var(--accent-green)}.code-mock .cm{color:var(--text-muted)}
+
+/* Popup mockup (appears below extension icon) */
+.popup-arrow{position:absolute;top:0;right:20px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:8px solid var(--bg-secondary);z-index:10}
+.popup-mock{position:absolute;top:12px;right:14px;width:380px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.5);z-index:5;overflow:hidden}
+
+/* Popup content (same as actual extension popup) */
+.popup-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--border)}
+.popup-logo{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;color:var(--accent-green)}
+.popup-tabs{display:flex;gap:2px}
+.ptab{padding:5px 12px;font-size:12px;font-weight:500;color:var(--text-secondary);background:none;border:none;border-radius:6px;cursor:pointer;transition:var(--transition);font-family:inherit}
+.ptab:hover{color:var(--text-primary)}
+.ptab.active{color:var(--accent-green);background:rgba(0,230,138,0.1)}
+
+.pview{display:none;height:380px;overflow-y:auto;padding:14px}
+.pview.active{display:block}
+.pview::-webkit-scrollbar{width:4px}
+.pview::-webkit-scrollbar-thumb{background:var(--text-muted);border-radius:2px}
+
+.mode-tabs{display:flex;gap:4px;background:var(--bg-card);padding:3px;border-radius:8px;margin-bottom:14px}
+.mtab{flex:1;padding:6px;font-size:11px;font-weight:500;color:var(--text-secondary);background:none;border:none;border-radius:6px;cursor:pointer;font-family:inherit}
+.mtab.active{background:var(--accent-green);color:var(--bg-primary);font-weight:700}
+
+.timer-ring-wrap{position:relative;width:180px;height:180px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center}
+.timer-ring{transform:rotate(-90deg)}
+.timer-center{position:absolute;text-align:center}
+.timer-display{font-family:'JetBrains Mono',monospace;font-size:36px;font-weight:900;line-height:1}
+.timer-label{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:2px;margin-top:4px}
+.timer-session{font-size:11px;color:var(--accent-green);margin-top:2px;font-family:'JetBrains Mono',monospace}
+
+.timer-controls{display:flex;gap:12px;justify-content:center;margin-bottom:14px}
+.cbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;background:var(--bg-card);color:var(--text-secondary);transition:var(--transition)}
+.cbtn.primary{width:48px;height:48px;background:var(--accent-green);color:var(--bg-primary);border:none;box-shadow:0 0 16px rgba(0,230,138,0.3)}
+
+.quick-stats{display:flex;gap:8px}
+.qs{flex:1;text-align:center;padding:10px 6px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px}
+.qs span{display:block;font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px}
+.qs strong{display:block;font-size:16px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--accent-green);margin-top:2px}
+
+.dash-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.dcard{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:12px}
+.dcard-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+.dcard-label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px}
+.dcard-value{font-size:22px;font-weight:900;font-family:'JetBrains Mono',monospace;margin-top:2px}
+.dcard-value.green{color:var(--accent-green)}.dcard-value.cyan{color:var(--accent-cyan)}.dcard-value.purple{color:var(--accent-purple)}.dcard-value.orange{color:var(--accent-orange)}
+
+.panel{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px}
+.panel-title{font-size:12px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.pdot{width:6px;height:6px;border-radius:50%}
+.pdot.green{background:var(--accent-green)}.pdot.cyan{background:var(--accent-cyan)}.pdot.orange{background:var(--accent-orange)}
+
+.week-chart{display:flex;align-items:flex-end;gap:4px;height:70px}
+.wc-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.wc-bar{width:100%;max-width:18px;border-radius:3px 3px 0 0;min-height:2px}
+.wc-bar.work{background:linear-gradient(180deg,var(--accent-green),rgba(0,230,138,0.2))}
+.wc-bar.today{background:linear-gradient(180deg,var(--accent-cyan),rgba(0,212,255,0.2))}
+.wc-label{font-size:9px;color:var(--text-muted)}
+
+.water-cups{display:flex;gap:4px;margin-bottom:6px}
+.wcup{flex:1;height:26px;border-radius:3px 3px 6px 6px;border:1.5px solid var(--border)}
+.wcup.filled{border-color:var(--accent-cyan);background:linear-gradient(180deg,rgba(0,212,255,0.3),rgba(0,212,255,0.6))}
+.water-info{font-size:11px;color:var(--text-secondary)}
+.water-info strong{color:var(--accent-cyan);font-family:'JetBrains Mono',monospace}
+
+.score-wrap{display:flex;align-items:center;gap:12px}
+.score-ring{position:relative;width:72px;height:72px}
+.score-ring svg{transform:rotate(-90deg)}
+.score-num{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:20px;font-weight:900;font-family:'JetBrains Mono',monospace;color:var(--accent-green)}
+.score-level{font-size:13px;font-weight:700}
+.score-advice{font-size:11px;color:var(--text-secondary);margin-top:2px}
+
+.relax-list{display:flex;flex-direction:column;gap:8px}
+.relax-item{display:flex;align-items:center;gap:10px;padding:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:var(--transition)}
+.relax-item:hover{border-color:rgba(168,85,247,0.3);transform:translateX(3px)}
+.ri-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ri-icon.cyan{background:rgba(0,212,255,0.12);color:var(--accent-cyan)}
+.ri-icon.purple{background:rgba(168,85,247,0.12);color:var(--accent-purple)}
+.ri-icon.green{background:rgba(0,230,138,0.12);color:var(--accent-green)}
+.ri-icon.orange{background:rgba(245,158,11,0.12);color:var(--accent-orange)}
+.ri-title{font-size:13px;font-weight:700}
+.ri-desc{font-size:11px;color:var(--text-muted)}
+.ri-arrow{color:var(--text-muted);margin-left:auto}
+
+.ai-sug{display:flex;gap:10px;padding:10px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;margin-bottom:8px}
+.ai-sug-icon{font-size:18px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:rgba(245,158,11,0.12);border-radius:8px;flex-shrink:0}
+.ai-sug-title{font-size:12px;font-weight:700}
+.ai-sug-desc{font-size:11px;color:var(--text-secondary);margin-top:2px}
+.ai-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px}
+.ai-row:last-child{border-bottom:none}
+.ai-row span:first-child{color:var(--text-secondary)}
+.ai-val{font-weight:700;font-family:'JetBrains Mono',monospace}
+.ai-val.good{color:var(--accent-green)}.ai-val.warn{color:var(--accent-orange)}
+
+.popup-footer{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-top:1px solid var(--border)}
+.popup-footer-btn{font-size:11px;color:var(--text-secondary);background:none;border:none;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:4px}
+.popup-footer-tip{font-size:10px;color:var(--text-muted);font-family:'JetBrains Mono',monospace}
+
+/* Notification mockup */
+.notif-mock{background:var(--bg-secondary);border:1px solid var(--border);border-radius:12px;padding:16px;max-width:360px;margin:20px auto;box-shadow:0 8px 32px rgba(0,0,0,0.4)}
+.notif-mock .notif-header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.notif-mock .notif-icon{width:32px;height:32px;border-radius:8px;background:rgba(0,212,255,0.12);display:flex;align-items:center;justify-content:center}
+.notif-mock .notif-title{font-size:13px;font-weight:700}
+.notif-mock .notif-body{font-size:12px;color:var(--text-secondary);margin-bottom:8px}
+.notif-mock .notif-btns{display:flex;gap:8px}
+.notif-mock .nbtn{padding:5px 14px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;border:none;font-family:inherit}
+.notif-mock .nbtn.primary{background:var(--accent-cyan);color:var(--bg-primary)}
+.notif-mock .nbtn.secondary{background:transparent;color:var(--text-muted);border:1px solid var(--border)}
+
+/* Inline reminder mockup */
+.inline-reminder{position:absolute;top:16px;right:16px;background:rgba(17,24,39,0.95);backdrop-filter:blur(12px);border:1px solid var(--accent-cyan);border-radius:12px;padding:10px 16px;display:flex;align-items:center;gap:8px;font-size:13px;box-shadow:0 0 12px rgba(0,212,255,0.2);animation:slideIn 0.3s ease-out}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+.info-section{margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.info-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:20px}
+.info-card h3{font-size:14px;font-weight:700;margin-bottom:8px;color:var(--accent-green)}
+.info-card p{font-size:12px;color:var(--text-secondary);line-height:1.6}
+.info-card .icon{width:36px;height:36px;border-radius:8px;background:rgba(0,230,138,0.12);color:var(--accent-green);display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+
+.install-steps{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-top:24px}
+.install-steps h3{font-size:16px;font-weight:700;margin-bottom:16px;color:var(--accent-green)}
+.step{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.step:last-child{border-bottom:none}
+.step-num{width:24px;height:24px;border-radius:50%;background:rgba(0,230,138,0.15);color:var(--accent-green);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace;flex-shrink:0}
+.step-text{font-size:13px;color:var(--text-secondary)}
+.step-text strong{color:var(--text-primary)}
+
+@media(max-width:768px){
+  .demo-wrap{flex-direction:column}
+  .browser-mock{width:100%}
+  .popup-mock{position:relative;width:100%;top:0;right:0}
+  .popup-arrow{display:none}
+}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-glow bg-glow-1"></div>
+<div class="bg-glow bg-glow-2"></div>
+
+<div class="page">
+  <div class="page-header">
+    <h1>CodeFuel <span>浏览器插件</span></h1>
+    <p>Chrome / Edge 浏览器扩展 · Manifest V3 · 后台计时 · 系统通知 · 编码活动检测</p>
+  </div>
+
+  <div class="demo-wrap">
+    <div class="browser-mock">
+      <div class="browser-bar">
+        <div class="browser-dots"><span></span><span></span><span></span></div>
+        <div class="browser-url">https://github.com/my-project</div>
+      </div>
+      <div class="browser-toolbar">
+        <div class="ext-separator"></div>
+        <div class="ext-icon" id="extIcon">
+          <svg viewBox="0 0 28 28" fill="none"><rect x="2" y="2" width="24" height="24" rx="6" stroke="#00e68a" stroke-width="2"/><path d="M9 14l3 3 7-7" stroke="#00e68a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="ext-badge" id="extBadge">25</span>
+        </div>
+      </div>
+      <div class="browser-content">
+        <div class="code-mock">
+          <span class="cm">// 正在编码...</span><br>
+          <span class="kw">import</span> { <span class="fn">SmartTimer</span> } <span class="kw">from</span> <span class="str">'@codefuel/core'</span>;<br><br>
+          <span class="kw">const</span> timer = <span class="kw">new</span> <span class="fn">SmartTimer</span>({<br>
+          &nbsp;&nbsp;mode: <span class="str">'pomodoro'</span>,<br>
+          &nbsp;&nbsp;flexible: <span class="kw">true</span><br>
+          });<br><br>
+          timer.<span class="fn">start</span>();
+        </div>
+
+        <!-- Inline reminder -->
+        <div class="inline-reminder" id="inlineReminder">
+          <span style="font-size:16px">☕</span>
+          <span style="font-weight:600">休息时间到！放松 5 分钟</span>
+          <span style="color:#64748b;font-size:10px;margin-left:4px">CodeFuel</span>
+        </div>
+
+        <!-- Popup -->
+        <div class="popup-arrow" id="popupArrow"></div>
+        <div class="popup-mock" id="popupMock" style="display:none">
+          <div class="popup-header">
+            <div class="popup-logo">
+              <svg width="20" height="20" viewBox="0 0 28 28" fill="none"><rect x="2" y="2" width="24" height="24" rx="6" stroke="#00e68a" stroke-width="2"/><path d="M9 14l3 3 7-7" stroke="#00e68a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>CodeFuel</span>
+            </div>
+            <div class="popup-tabs">
+              <button class="ptab active" data-pview="timer">计时</button>
+              <button class="ptab" data-pview="dashboard">看板</button>
+              <button class="ptab" data-pview="relax">放松</button>
+              <button class="ptab" data-pview="ai">AI</button>
+            </div>
+          </div>
+
+          <!-- Timer View -->
+          <div class="pview active" id="pv-timer">
+            <div class="mode-tabs">
+              <button class="mtab active">25/5</button>
+              <button class="mtab">52/17</button>
+              <button class="mtab">自由</button>
+            </div>
+            <div class="timer-ring-wrap">
+              <svg class="timer-ring" width="180" height="180" viewBox="0 0 180 180">
+                <circle cx="90" cy="90" r="78" fill="none" stroke="rgba(100,116,139,0.1)" stroke-width="5"/>
+                <circle cx="90" cy="90" r="78" fill="none" stroke="#00e68a" stroke-width="5" stroke-linecap="round" stroke-dasharray="490" stroke-dashoffset="123" style="filter:drop-shadow(0 0 6px rgba(0,230,138,0.4))"/>
+              </svg>
+              <div class="timer-center">
+                <div class="timer-display">18:30</div>
+                <div class="timer-label">专注编码</div>
+                <div class="timer-session">第 2 轮 · 今日 1 次</div>
+              </div>
+            </div>
+            <div class="timer-controls">
+              <button class="cbtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
+              <button class="cbtn primary"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg></button>
+              <button class="cbtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg></button>
+            </div>
+            <div class="quick-stats">
+              <div class="qs"><span>今日专注</span><strong>25m</strong></div>
+              <div class="qs"><span>完成轮数</span><strong>1</strong></div>
+              <div class="qs"><span>休息次数</span><strong>1</strong></div>
+            </div>
+          </div>
+
+          <!-- Dashboard View -->
+          <div class="pview" id="pv-dashboard">
+            <div class="dash-cards">
+              <div class="dcard"><div class="dcard-icon" style="background:rgba(0,230,138,0.12);color:#00e68a"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="dcard-label">编码时长</div><div class="dcard-value green">0h 25m</div></div>
+              <div class="dcard"><div class="dcard-icon" style="background:rgba(0,212,255,0.12);color:#00d4ff"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/></svg></div><div class="dcard-label">休息次数</div><div class="dcard-value cyan">1</div></div>
+              <div class="dcard"><div class="dcard-icon" style="background:rgba(168,85,247,0.12);color:#a855f7"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg></div><div class="dcard-label">疲劳指数</div><div class="dcard-value purple">低</div></div>
+              <div class="dcard"><div class="dcard-icon" style="background:rgba(245,158,11,0.12);color:#f59e0b"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg></div><div class="dcard-label">连续天数</div><div class="dcard-value orange">3</div></div>
+            </div>
+            <div class="panel">
+              <div class="panel-title"><span class="pdot green"></span>本周统计</div>
+              <div class="week-chart">
+                <div class="wc-col"><div class="wc-bar work" style="height:45%"></div><span class="wc-label">一</span></div>
+                <div class="wc-col"><div class="wc-bar work" style="height:72%"></div><span class="wc-label">二</span></div>
+                <div class="wc-col"><div class="wc-bar work" style="height:58%"></div><span class="wc-label">三</span></div>
+                <div class="wc-col"><div class="wc-bar work" style="height:85%"></div><span class="wc-label">四</span></div>
+                <div class="wc-col"><div class="wc-bar work" style="height:63%"></div><span class="wc-label">五</span></div>
+                <div class="wc-col"><div class="wc-bar work" style="height:30%"></div><span class="wc-label">六</span></div>
+                <div class="wc-col"><div class="wc-bar today" style="height:25%"></div><span class="wc-label" style="color:#00d4ff;font-weight:700">日</span></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-title"><span class="pdot cyan"></span>饮水追踪</div>
+              <div class="water-cups">
+                <div class="wcup filled"></div><div class="wcup filled"></div><div class="wcup filled"></div>
+                <div class="wcup"></div><div class="wcup"></div><div class="wcup"></div><div class="wcup"></div><div class="wcup"></div>
+              </div>
+              <div class="water-info">已饮 <strong>3</strong>/8 杯</div>
+            </div>
+            <div class="panel">
+              <div class="panel-title"><span class="pdot green"></span>健康评分</div>
+              <div class="score-wrap">
+                <div class="score-ring">
+                  <svg width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="30" fill="none" stroke="rgba(100,116,139,0.1)" stroke-width="4"/><circle cx="36" cy="36" r="30" fill="none" stroke="#00e68a" stroke-width="4" stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="75" style="filter:drop-shadow(0 0 3px rgba(0,230,138,0.3))"/></svg>
+                  <span class="score-num">60</span>
+                </div>
+                <div><div class="score-level">良好</div><div class="score-advice">注意补充水分</div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Relax View -->
+          <div class="pview" id="pv-relax">
+            <div class="relax-list">
+              <div class="relax-item"><div class="ri-icon cyan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div><div><div class="ri-title">眼部放松操</div><div class="ri-desc">1 分钟 · 20-20-20 法则</div></div><svg class="ri-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+              <div class="relax-item"><div class="ri-icon purple"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="3"/><path d="M12 8v8m-4 0h8"/></svg></div><div><div class="ri-title">颈椎拉伸</div><div class="ri-desc">3 分钟 · 8 个动作</div></div><svg class="ri-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+              <div class="relax-item"><div class="ri-icon green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a5 5 0 015 5v3a5 5 0 01-10 0V7a5 5 0 015-5z"/><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/></svg></div><div><div class="ri-title">正念呼吸</div><div class="ri-desc">5 分钟 · 4-7-8 呼吸法</div></div><svg class="ri-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+              <div class="relax-item"><div class="ri-icon orange"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/></svg></div><div><div class="ri-title">肩背活动</div><div class="ri-desc">2 分钟 · 6 个动作</div></div><svg class="ri-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+            </div>
+          </div>
+
+          <!-- AI View -->
+          <div class="pview" id="pv-ai">
+            <div class="ai-sug"><div class="ai-sug-icon">⏰</div><div><div class="ai-sug-title">休息不足</div><div class="ai-sug-desc">编码 90 分钟仅休息 1 次，疲劳正在积累</div></div></div>
+            <div class="ai-sug"><div class="ai-sug-icon">💧</div><div><div class="ai-sug-title">饮水不足</div><div class="ai-sug-desc">今日仅饮水 3 杯，脱水影响思维敏捷度</div></div></div>
+            <div class="panel" style="margin-top:8px">
+              <div class="panel-title"><span class="pdot orange"></span>行为分析</div>
+              <div class="ai-row"><span>平均专注</span><span class="ai-val good">25m</span></div>
+              <div class="ai-row"><span>最佳时段</span><span class="ai-val good">下午</span></div>
+              <div class="ai-row"><span>休息规律</span><span class="ai-val warn">一般</span></div>
+              <div class="ai-row"><span>疲劳趋势</span><span class="ai-val good">良好</span></div>
+            </div>
+          </div>
+
+          <div class="popup-footer">
+            <button class="popup-footer-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 6v6m11-7h-6m-6 0H1"/></svg>设置</button>
+            <span class="popup-footer-tip">Ctrl+Shift+Space</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- System Notification Mockup -->
+  <div style="margin-top:32px">
+    <h3 style="text-align:center;font-size:18px;font-weight:700;margin-bottom:16px">系统通知提醒</h3>
+    <div class="notif-mock">
+      <div class="notif-header">
+        <div class="notif-icon"><svg width="18" height="18" viewBox="0 0 28 28" fill="none"><rect x="2" y="2" width="24" height="24" rx="6" stroke="#00d4ff" stroke-width="2"/><path d="M9 14l3 3 7-7" stroke="#00d4ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="notif-title">CodeFuel — 休息时间到！</div>
+      </div>
+      <div class="notif-body">站起来走动一下，伸展身体<br><span style="color:#64748b;font-size:11px">休息 5 分钟，放松一下再继续</span></div>
+      <div class="notif-btns">
+        <button class="nbtn primary">开始休息</button>
+        <button class="nbtn secondary">跳过休息</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <div class="info-section">
+    <div class="info-card">
+      <div class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+      <h3>后台持续计时</h3>
+      <p>关闭弹窗后计时器持续运行，使用 chrome.alarms API 调度，到时自动弹出系统通知。</p>
+    </div>
+    <div class="info-card">
+      <div class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg></div>
+      <h3>系统级通知</h3>
+      <p>使用 chrome.notifications API 发送原生系统通知，支持操作按钮（开始休息/跳过），无需打开弹窗。</p>
+    </div>
+    <div class="info-card">
+      <div class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+      <h3>编码活动检测</h3>
+      <p>Content Script 自动检测 GitHub、VS Code Web、LeetCode 等编码网站的键盘鼠标活动，智能判断编码状态。</p>
+    </div>
+    <div class="info-card">
+      <div class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/></svg></div>
+      <h3>柔性内联提醒</h3>
+      <p>在网页右上角显示轻量内联提醒条，不打断编码思路，5 秒自动消失，比弹窗更友好。</p>
+    </div>
+    <div class="info-card">
+      <div class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/></svg></div>
+      <h3>工具栏徽章</h3>
+      <p>插件图标上实时显示剩余分钟数，颜色区分专注/休息状态，无需打开弹窗即可查看进度。</p>
+    </div>
+    <div class="info-card">
+      <div class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6"/></svg></div>
+      <h3>数据持久化</h3>
+      <p>使用 chrome.storage.local 存储数据，跨会话保持，自动按日归档周数据，支持连续打卡统计。</p>
+    </div>
+  </div>
+
+  <!-- Install Steps -->
+  <div class="install-steps">
+    <h3>安装方法</h3>
+    <div class="step"><div class="step-num">1</div><div class="step-text">打开 Chrome/Edge，地址栏输入 <strong>chrome://extensions/</strong> 或 <strong>edge://extensions/</strong></div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-text">打开右上角的 <strong>开发者模式</strong> 开关</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-text">点击 <strong>加载已解压的扩展程序</strong>，选择 <strong>codefuel-extension</strong> 文件夹</div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-text">工具栏出现 CodeFuel 图标，点击即可使用。快捷键 <strong>Ctrl+Shift+Space</strong> 开始/暂停</div></div>
+  </div>
+</div>
+
+<script>
+// Toggle popup
+const extIcon = document.getElementById('extIcon');
+const popupMock = document.getElementById('popupMock');
+const popupArrow = document.getElementById('popupArrow');
+let popupOpen = false;
+
+extIcon.addEventListener('click', () => {
+  popupOpen = !popupOpen;
+  popupMock.style.display = popupOpen ? 'block' : 'none';
+  popupArrow.style.display = popupOpen ? 'block' : 'none';
+});
+
+// Show popup by default
+popupOpen = true;
+popupMock.style.display = 'block';
+popupArrow.style.display = 'block';
+
+// Tab switching
+document.querySelectorAll('.ptab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.pview').forEach(v => v.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('pv-' + tab.dataset.pview).classList.add('active');
+  });
+});
+
+// Hide inline reminder after 5s
+setTimeout(() => {
+  const r = document.getElementById('inlineReminder');
+  if (r) r.style.transition = 'opacity 0.3s'; r.style.opacity = '0';
+  setTimeout(() => { if (r) r.style.display = 'none'; }, 300);
+}, 5000);
+</script>
+</body>
+</html>

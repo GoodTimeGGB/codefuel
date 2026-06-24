@@ -1,0 +1,24 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Node (for VS Code extension)
+codefuel-vscode/node_modules/
+codefuel-vscode/*.vsix
+codefuel-vscode/.vscode/
+
+# Python
+__pycache__/
+*.pyc
+
+# Temp files
+*.tmp
+*.log
