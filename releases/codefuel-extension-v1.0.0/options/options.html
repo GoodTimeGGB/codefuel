@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>CodeFuel 设置</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg-primary:#0a0e1a;--bg-secondary:#111827;--bg-card:rgba(17,24,39,0.7);
+  --accent-green:#00e68a;--accent-cyan:#00d4ff;--accent-purple:#a855f7;--accent-orange:#f59e0b;
+  --text-primary:#e2e8f0;--text-secondary:#94a3b8;--text-muted:#64748b;
+  --border:rgba(100,116,139,0.2);--transition:all 0.25s ease;
+}
+body{font-family:'Noto Sans SC',sans-serif;background:var(--bg-primary);color:var(--text-primary);min-height:100vh;padding:40px 20px}
+.bg-grid{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(0,230,138,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,230,138,0.03) 1px,transparent 1px);background-size:60px 60px}
+.container{max-width:600px;margin:0 auto;position:relative;z-index:1}
+.header{text-align:center;margin-bottom:32px}
+.header svg{width:48px;height:48px}
+.header h1{font-size:28px;font-weight:900;margin-top:12px;color:var(--accent-green)}
+.header p{font-size:14px;color:var(--text-secondary);margin-top:4px}
+
+.section{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:16px}
+.section h2{font-size:15px;font-weight:700;margin-bottom:16px;color:var(--accent-green);display:flex;align-items:center;gap:8px}
+.section h2 svg{width:18px;height:18px}
+
+.row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+.row:last-child{border-bottom:none}
+.row-label{font-size:14px;font-weight:500}
+.row-desc{font-size:12px;color:var(--text-muted);margin-top:2px}
+
+.toggle{position:relative;width:44px;height:24px;background:var(--border);border-radius:100px;cursor:pointer;transition:var(--transition);flex-shrink:0}
+.toggle.on{background:var(--accent-green)}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:var(--transition)}
+.toggle.on::after{transform:translateX(20px)}
+
+select,input[type="range"]{background:var(--bg-secondary);color:var(--text-primary);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:13px;font-family:inherit}
+select:focus,input:focus{outline:none;border-color:var(--accent-green)}
+input[type="range"]{width:120px;-webkit-appearance:none;height:4px;background:var(--border);border-radius:2px;padding:0}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent-green);cursor:pointer}
+
+.range-val{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--accent-green);min-width:30px;text-align:right}
+
+.btn{padding:8px 20px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text-secondary);font-family:inherit;transition:var(--transition)}
+.btn:hover{color:var(--text-primary);border-color:var(--text-secondary)}
+.btn.danger{border-color:#ef4444;color:#ef4444}
+.btn.danger:hover{background:rgba(239,68,68,0.1)}
+
+.about{text-align:center;padding:24px;color:var(--text-muted);font-size:13px}
+.about strong{color:var(--accent-green)}
+.shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.shortcut{display:flex;justify-content:space-between;padding:8px 12px;background:rgba(0,0,0,0.2);border-radius:8px;font-size:12px}
+.shortcut kbd{font-family:'JetBrains Mono',monospace;background:var(--bg-secondary);padding:2px 8px;border-radius:4px;border:1px solid var(--border);font-size:11px}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="container">
+  <div class="header">
+    <svg viewBox="0 0 28 28" fill="none"><rect x="2" y="2" width="24" height="24" rx="6" stroke="#00e68a" stroke-width="2"/><path d="M9 14l3 3 7-7" stroke="#00e68a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h1>CodeFuel 设置</h1>
+    <p>程序员加油站 — VibeCoding 健康助手</p>
+  </div>
+
+  <div class="section">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>计时器设置</h2>
+    <div class="row">
+      <div><div class="row-label">默认计时模式</div><div class="row-desc">选择你偏好的工作节奏</div></div>
+      <select id="setMode">
+        <option value="pomodoro">番茄钟 25/5</option>
+        <option value="5217">52/17 法则</option>
+        <option value="custom">自由模式</option>
+      </select>
+    </div>
+    <div class="row">
+      <div><div class="row-label">专注时长</div><div class="row-desc">每次专注编码的分钟数</div></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <input type="range" id="setFocus" min="10" max="90" value="25" step="5">
+        <span class="range-val" id="focusVal">25m</span>
+      </div>
+    </div>
+    <div class="row">
+      <div><div class="row-label">休息时长</div><div class="row-desc">每次短休息的分钟数</div></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <input type="range" id="setBreak" min="3" max="20" value="5" step="1">
+        <span class="range-val" id="breakVal">5m</span>
+      </div>
+    </div>
+    <div class="row">
+      <div><div class="row-label">自动开始休息</div><div class="row-desc">专注结束后自动进入休息</div></div>
+      <div class="toggle" id="setAutoBreak"></div>
+    </div>
+    <div class="row">
+      <div><div class="row-label">自动开始专注</div><div class="row-desc">休息结束后自动开始下一轮</div></div>
+      <div class="toggle" id="setAutoFocus"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>提醒设置</h2>
+    <div class="row">
+      <div><div class="row-label">饮水提醒</div><div class="row-desc">每 30 分钟提醒喝水</div></div>
+      <div class="toggle on" id="setWater"></div>
+    </div>
+    <div class="row">
+      <div><div class="row-label">久坐提醒</div><div class="row-desc">连续编码超过 1 小时提醒起身</div></div>
+      <div class="toggle on" id="setSedentary"></div>
+    </div>
+    <div class="row">
+      <div><div class="row-label">柔性提醒</div><div class="row-desc">在网页内显示内联提醒而非仅通知</div></div>
+      <div class="toggle on" id="setFlexible"></div>
+    </div>
+    <div class="row">
+      <div><div class="row-label">声音提示</div><div class="row-desc">计时结束播放提示音</div></div>
+      <div class="toggle" id="setSound"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01"/></svg>键盘快捷键</h2>
+    <div class="shortcuts">
+      <div class="shortcut"><span>开始/暂停</span><kbd>Ctrl+Shift+Space</kbd></div>
+      <div class="shortcut"><span>跳过会话</span><kbd>Ctrl+Shift+S</kbd></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>数据管理</h2>
+    <div class="row">
+      <div><div class="row-label">清空今日数据</div><div class="row-desc">重置今日所有编码记录</div></div>
+      <button class="btn" id="clearToday">清空</button>
+    </div>
+    <div class="row">
+      <div><div class="row-label">删除所有数据</div><div class="row-desc">清除全部历史记录（不可恢复）</div></div>
+      <button class="btn danger" id="clearAll">删除全部</button>
+    </div>
+  </div>
+
+  <div class="about">
+    <p><strong>CodeFuel</strong> v1.0.0 — 程序员加油站</p>
+    <p style="margin-top:4px">Vibe Coding, Stay Healthy, Code Better.</p>
+    <p style="margin-top:8px;font-size:11px">TRAE 创意大赛 · 学习工作赛道</p>
+  </div>
+</div>
+
+<script src="options.js"></script>
+</body>
+</html>
