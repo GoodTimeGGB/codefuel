@@ -1,0 +1,3806 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeFuel — 程序员加油站</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg-primary:#0a0e1a;--bg-secondary:#111827;--bg-card:rgba(17,24,39,0.7);--bg-card-hover:rgba(25,35,55,0.85);
+  --accent-green:#00e68a;--accent-cyan:#00d4ff;--accent-purple:#a855f7;--accent-orange:#f59e0b;--accent-red:#ef4444;
+  --text-primary:#e2e8f0;--text-secondary:#94a3b8;--text-muted:#64748b;
+  --border-color:rgba(100,116,139,0.2);--glow-green:0 0 20px rgba(0,230,138,0.3);--glow-cyan:0 0 20px rgba(0,212,255,0.3);
+  --radius-sm:8px;--radius-md:16px;--radius-lg:24px;--transition:all 0.3s cubic-bezier(0.4,0,0.2,1);
+  --nav-bg:rgba(10,14,26,0.85);--grid-line:rgba(0,230,138,0.03);
+}
+/* Light theme */
+:root.light{
+  --bg-primary:#f0f4f8;--bg-secondary:#ffffff;--bg-card:rgba(255,255,255,0.8);--bg-card-hover:rgba(255,255,255,0.95);
+  --accent-green:#00a86b;--accent-cyan:#0099cc;--accent-purple:#8b5cf6;--accent-orange:#d97706;--accent-red:#dc2626;
+  --text-primary:#1e293b;--text-secondary:#64748b;--text-muted:#94a3b8;
+  --border-color:rgba(0,0,0,0.1);--glow-green:0 0 20px rgba(0,168,107,0.15);--glow-cyan:0 0 20px rgba(0,153,204,0.15);
+  --nav-bg:rgba(255,255,255,0.85);--grid-line:rgba(0,168,107,0.04);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Noto Sans SC',sans-serif;background:var(--bg-primary);color:var(--text-primary);line-height:1.7;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+/* Background */
+.bg-grid{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;
+  background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);background-size:60px 60px}
+.bg-glow{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;animation:floatGlow 12s ease-in-out infinite alternate}
+.bg-glow-1{width:500px;height:500px;background:rgba(0,230,138,0.08);top:-10%;right:-5%}
+.bg-glow-2{width:400px;height:400px;background:rgba(0,212,255,0.06);bottom:10%;left:-5%;animation-delay:-4s}
+.bg-glow-3{width:350px;height:350px;background:rgba(168,85,247,0.05);top:40%;right:20%;animation-delay:-8s}
+@keyframes floatGlow{0%{transform:translate(0,0) scale(1)}100%{transform:translate(30px,-20px) scale(1.15)}}
+
+/* Nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:14px 32px;display:flex;align-items:center;justify-content:space-between;
+  background:var(--nav-bg);backdrop-filter:blur(20px);border-bottom:1px solid var(--border-color);transition:var(--transition)}
+.nav-logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:var(--accent-green);text-decoration:none}
+.nav-logo svg{width:28px;height:28px}
+.nav-links{display:flex;gap:8px;list-style:none}
+.nav-links a{color:var(--text-secondary);text-decoration:none;font-size:14px;font-weight:500;transition:var(--transition);
+  padding:8px 16px;border-radius:var(--radius-sm);position:relative;cursor:pointer}
+.nav-links a:hover{color:var(--accent-green);background:rgba(0,230,138,0.05)}
+.nav-links a.active{color:var(--accent-green);background:rgba(0,230,138,0.1)}
+.nav-status{display:flex;align-items:center;gap:12px}
+.nav-timer{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--accent-green);font-weight:700;
+  padding:6px 14px;background:rgba(0,230,138,0.08);border:1px solid rgba(0,230,138,0.2);border-radius:100px}
+
+/* Main Layout */
+.app{position:relative;z-index:1;padding-top:70px;min-height:100vh}
+.view{display:none;padding:32px;max-width:1200px;margin:0 auto;animation:fadeInUp 0.4s ease-out}
+.view.active{display:block}
+
+/* Timer View */
+.timer-hero{display:flex;flex-direction:column;align-items:center;gap:32px;padding:40px 0}
+.timer-mode-tabs{display:flex;gap:8px;background:var(--bg-card);padding:6px;border-radius:100px;border:1px solid var(--border-color)}
+.timer-mode-tab{padding:8px 20px;border-radius:100px;font-size:13px;font-weight:500;color:var(--text-secondary);cursor:pointer;transition:var(--transition);border:none;background:none;font-family:inherit}
+.timer-mode-tab.active{background:var(--accent-green);color:var(--bg-primary);font-weight:700}
+.timer-mode-tab:hover:not(.active){color:var(--text-primary)}
+
+.timer-ring-container{position:relative;width:320px;height:320px;display:flex;align-items:center;justify-content:center}
+.timer-ring{transform:rotate(-90deg)}
+.timer-ring-bg{fill:none;stroke:rgba(100,116,139,0.1);stroke-width:8}
+.timer-ring-progress{fill:none;stroke:var(--accent-green);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 1s linear;filter:drop-shadow(0 0 8px rgba(0,230,138,0.4))}
+.timer-ring-progress.break-mode{stroke:var(--accent-cyan);filter:drop-shadow(0 0 8px rgba(0,212,255,0.4))}
+.timer-center{position:absolute;text-align:center}
+.timer-display{font-family:'JetBrains Mono',monospace;font-size:56px;font-weight:900;color:var(--text-primary);line-height:1}
+.timer-label{font-size:13px;color:var(--text-muted);text-transform:uppercase;letter-spacing:2px;margin-top:8px}
+.timer-session{font-size:12px;color:var(--accent-green);margin-top:6px;font-family:'JetBrains Mono',monospace}
+
+.timer-controls{display:flex;gap:16px;align-items:center}
+.btn-circle{width:64px;height:64px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--transition);font-family:inherit}
+.btn-circle.primary{background:var(--accent-green);color:var(--bg-primary);box-shadow:var(--glow-green)}
+.btn-circle.primary:hover{transform:scale(1.08)}
+.btn-circle.secondary{background:var(--bg-card);color:var(--text-secondary);border:1px solid var(--border-color)}
+.btn-circle.secondary:hover{color:var(--text-primary);border-color:var(--text-secondary)}
+.btn-circle svg{width:24px;height:24px}
+
+.timer-info{display:flex;gap:24px;flex-wrap:wrap;justify-content:center}
+.timer-info-item{text-align:center;padding:12px 24px;background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-sm)}
+.timer-info-item .label{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px}
+.timer-info-item .value{font-size:20px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--accent-green);margin-top:4px}
+
+/* Break Notification */
+.break-notification{position:fixed;top:80px;left:50%;transform:translateX(-50%) translateY(-100px);z-index:2000;
+  background:var(--bg-card);backdrop-filter:blur(20px);border:1px solid var(--accent-cyan);border-radius:var(--radius-md);
+  padding:20px 32px;display:flex;align-items:center;gap:16px;box-shadow:var(--glow-cyan);transition:transform 0.4s cubic-bezier(0.4,0,0.2,1);max-width:90vw}
+.break-notification.show{transform:translateX(-50%) translateY(0)}
+.break-notification .icon{width:40px;height:40px;border-radius:50%;background:rgba(0,212,255,0.15);display:flex;align-items:center;justify-content:center;color:var(--accent-cyan);flex-shrink:0}
+.break-notification .text h4{font-size:15px;font-weight:700;margin-bottom:2px}
+.break-notification .text p{font-size:13px;color:var(--text-secondary)}
+.break-notification .actions{display:flex;gap:8px}
+.break-notification .btn-small{padding:6px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;border:none;font-family:inherit;transition:var(--transition)}
+.break-notification .btn-small.accept{background:var(--accent-cyan);color:var(--bg-primary)}
+.break-notification .btn-small.skip{background:transparent;color:var(--text-muted);border:1px solid var(--border-color)}
+
+/* Dashboard */
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:24px}
+.dash-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:24px;transition:var(--transition)}
+.dash-card:hover{border-color:rgba(0,230,138,0.2);transform:translateY(-2px)}
+.dash-card .card-icon{width:40px;height:40px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.dash-card .card-icon.green{background:rgba(0,230,138,0.12);color:var(--accent-green)}
+.dash-card .card-icon.cyan{background:rgba(0,212,255,0.12);color:var(--accent-cyan)}
+.dash-card .card-icon.purple{background:rgba(168,85,247,0.12);color:var(--accent-purple)}
+.dash-card .card-icon.orange{background:rgba(245,158,11,0.12);color:var(--accent-orange)}
+.dash-card .card-label{font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px}
+.dash-card .card-value{font-size:32px;font-weight:900;font-family:'JetBrains Mono',monospace;margin-top:4px}
+.dash-card .card-value.green{color:var(--accent-green)}
+.dash-card .card-value.cyan{color:var(--accent-cyan)}
+.dash-card .card-value.purple{color:var(--accent-purple)}
+.dash-card .card-value.orange{color:var(--accent-orange)}
+.dash-card .card-change{font-size:12px;color:var(--accent-green);margin-top:4px}
+
+.dash-row{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px}
+.dash-panel{background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:24px}
+.dash-panel-title{font-size:14px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.dash-panel-title .dot{width:8px;height:8px;border-radius:50%;background:var(--accent-green)}
+
+/* Chart */
+.week-chart{display:flex;align-items:flex-end;gap:10px;height:200px;padding-top:20px}
+.week-bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+.week-bar{width:100%;max-width:40px;border-radius:6px 6px 0 0;transition:var(--transition);min-height:4px;position:relative}
+.week-bar.work{background:linear-gradient(180deg,var(--accent-green),rgba(0,230,138,0.2))}
+.week-bar.break{background:linear-gradient(180deg,var(--accent-cyan),rgba(0,212,255,0.2))}
+.week-bar-col:hover .week-bar{filter:brightness(1.3)}
+.week-bar-label{font-size:11px;color:var(--text-muted);font-family:'JetBrains Mono',monospace}
+.week-bar-value{font-size:10px;color:var(--text-secondary);font-family:'JetBrains Mono',monospace;opacity:0;transition:opacity 0.2s}
+.week-bar-col:hover .week-bar-value{opacity:1}
+
+/* Water Tracker */
+.water-tracker{display:flex;flex-direction:column;gap:12px}
+.water-cups{display:flex;gap:6px;flex-wrap:wrap}
+.water-cup{width:32px;height:40px;border-radius:4px 4px 8px 8px;border:2px solid var(--border-color);cursor:pointer;transition:var(--transition);position:relative;overflow:hidden}
+.water-cup.filled{border-color:var(--accent-cyan)}
+.water-cup.filled::after{content:'';position:absolute;bottom:0;left:0;right:0;height:100%;background:linear-gradient(180deg,rgba(0,212,255,0.3),rgba(0,212,255,0.6));border-radius:0 0 6px 6px;animation:waterFill 0.3s ease-out}
+@keyframes waterFill{from{height:0}to{height:100%}}
+.water-cup:hover{transform:scale(1.1)}
+.water-info{font-size:13px;color:var(--text-secondary)}
+.water-info strong{color:var(--accent-cyan);font-family:'JetBrains Mono',monospace}
+
+/* Health Score Ring */
+.health-score-container{display:flex;align-items:center;gap:20px}
+.health-score-ring{position:relative;width:100px;height:100px}
+.health-score-ring svg{transform:rotate(-90deg)}
+.health-score-ring .score-bg{fill:none;stroke:rgba(100,116,139,0.1);stroke-width:6}
+.health-score-ring .score-progress{fill:none;stroke:var(--accent-green);stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset 0.8s ease;filter:drop-shadow(0 0 4px rgba(0,230,138,0.3))}
+.health-score-ring .score-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:28px;font-weight:900;font-family:'JetBrains Mono',monospace;color:var(--accent-green)}
+.health-score-info h4{font-size:14px;font-weight:700;margin-bottom:4px}
+.health-score-info p{font-size:12px;color:var(--text-secondary)}
+
+/* Relax View */
+.relax-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.relax-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:28px;cursor:pointer;transition:var(--transition);position:relative;overflow:hidden}
+.relax-card::before{content:'';position:absolute;top:0;left:0;width:100%;height:3px;background:var(--accent-purple);opacity:0;transition:var(--transition)}
+.relax-card:hover{border-color:rgba(168,85,247,0.3);transform:translateY(-4px)}
+.relax-card:hover::before{opacity:1}
+.relax-card .relax-icon{width:56px;height:56px;border-radius:var(--radius-sm);background:rgba(168,85,247,0.12);color:var(--accent-purple);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.relax-card .relax-icon.cyan{background:rgba(0,212,255,0.12);color:var(--accent-cyan)}
+.relax-card .relax-icon.green{background:rgba(0,230,138,0.12);color:var(--accent-green)}
+.relax-card .relax-icon.orange{background:rgba(245,158,11,0.12);color:var(--accent-orange)}
+.relax-card h3{font-size:18px;font-weight:700;margin-bottom:6px}
+.relax-card .duration{font-size:12px;color:var(--text-muted);font-family:'JetBrains Mono',monospace;margin-bottom:8px}
+.relax-card p{font-size:13px;color:var(--text-secondary)}
+
+/* Relax Modal */
+.relax-modal{position:fixed;top:0;left:0;width:100%;height:100%;z-index:3000;background:rgba(10,14,26,0.9);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:20px}
+.relax-modal.show{display:flex}
+.relax-modal-content{background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:var(--radius-lg);padding:40px;max-width:500px;width:100%;text-align:center;position:relative}
+.relax-modal-close{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:50%;background:var(--bg-card);border:1px solid var(--border-color);color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--transition)}
+.relax-modal-close:hover{color:var(--accent-red);border-color:var(--accent-red)}
+.relax-modal h2{font-size:24px;font-weight:900;margin-bottom:8px}
+.relax-modal .step-text{font-size:16px;color:var(--text-secondary);margin:20px 0}
+.relax-modal .step-num{font-size:12px;color:var(--accent-purple);font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:2px}
+
+/* Breathing Animation */
+.breathing-circle{width:200px;height:200px;margin:30px auto;position:relative;display:flex;align-items:center;justify-content:center}
+.breathing-circle .circle-outer{position:absolute;width:100%;height:100%;border-radius:50%;border:2px solid rgba(168,85,247,0.2)}
+.breathing-circle .circle-inner{width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,rgba(168,85,247,0.3),rgba(168,85,247,0.05));border:2px solid var(--accent-purple);transition:transform 4s ease-in-out,opacity 4s ease-in-out}
+.breathing-circle.animate .circle-inner{animation:breathe 8s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:0.5}50%{transform:scale(2.2);opacity:1}}
+.breathing-text{position:absolute;font-size:14px;color:var(--accent-purple);font-weight:500;text-transform:uppercase;letter-spacing:3px}
+
+/* Eye Exercise Animation */
+.eye-exercise{width:300px;height:200px;margin:30px auto;position:relative;background:rgba(0,212,255,0.05);border-radius:var(--radius-md);border:1px solid rgba(0,212,255,0.1)}
+.eye-ball{position:absolute;width:60px;height:60px;border-radius:50%;border:2px solid var(--accent-cyan);top:50%;left:50%;transform:translate(-50%,-50%);transition:transform 1.5s ease-in-out}
+.eye-ball .pupil{position:absolute;width:20px;height:20px;border-radius:50%;background:var(--accent-cyan);top:50%;left:50%;transform:translate(-50%,-50%);transition:transform 1.5s ease-in-out}
+
+/* Neck Exercise */
+.neck-exercise{width:200px;height:200px;margin:30px auto;position:relative}
+.neck-figure{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transition:transform 2s ease-in-out}
+
+/* AI View */
+.ai-container{max-width:800px;margin:0 auto}
+.ai-header{text-align:center;margin-bottom:32px}
+.ai-header h2{font-size:28px;font-weight:900;margin-bottom:8px}
+.ai-header p{font-size:14px;color:var(--text-secondary)}
+.ai-suggestions{display:flex;flex-direction:column;gap:12px}
+.ai-suggestion{background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:20px;display:flex;gap:16px;transition:var(--transition)}
+.ai-suggestion:hover{border-color:rgba(245,158,11,0.2);transform:translateX(4px)}
+.ai-suggestion .sug-icon{width:44px;height:44px;border-radius:var(--radius-sm);background:rgba(245,158,11,0.12);color:var(--accent-orange);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ai-suggestion .sug-content h4{font-size:15px;font-weight:700;margin-bottom:4px}
+.ai-suggestion .sug-content p{font-size:13px;color:var(--text-secondary)}
+.ai-suggestion .sug-action{padding:6px 16px;border-radius:var(--radius-sm);font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:inherit;transition:var(--transition);background:var(--accent-orange);color:var(--bg-primary);align-self:center}
+.ai-suggestion .sug-action:hover{box-shadow:0 0 12px rgba(245,158,11,0.4)}
+
+.ai-analysis{background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:24px;margin-top:24px}
+.ai-analysis h3{font-size:16px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.ai-analysis-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border-color)}
+.ai-analysis-row:last-child{border-bottom:none}
+.ai-analysis-row .label{font-size:13px;color:var(--text-secondary)}
+.ai-analysis-row .value{font-size:14px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.ai-analysis-row .value.good{color:var(--accent-green)}
+.ai-analysis-row .value.warn{color:var(--accent-orange)}
+.ai-analysis-row .value.bad{color:var(--accent-red)}
+
+/* Settings */
+.settings-container{max-width:600px;margin:0 auto}
+.setting-group{background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:24px;margin-bottom:16px}
+.setting-group h3{font-size:15px;font-weight:700;margin-bottom:16px;color:var(--accent-green)}
+.setting-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border-color)}
+.setting-row:last-child{border-bottom:none}
+.setting-row .setting-label{font-size:14px;color:var(--text-primary)}
+.setting-row .setting-desc{font-size:12px;color:var(--text-muted);margin-top:2px}
+
+/* Toggle */
+.toggle{position:relative;width:44px;height:24px;background:var(--border-color);border-radius:100px;cursor:pointer;transition:var(--transition)}
+.toggle.on{background:var(--accent-green)}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:var(--transition)}
+.toggle.on::after{transform:translateX(20px)}
+
+/* Select */
+.setting-select{background:var(--bg-secondary);color:var(--text-primary);border:1px solid var(--border-color);border-radius:var(--radius-sm);padding:6px 12px;font-size:13px;font-family:inherit;cursor:pointer}
+.setting-select:focus{outline:none;border-color:var(--accent-green)}
+
+/* Range */
+.setting-range{width:120px;-webkit-appearance:none;height:4px;background:var(--border-color);border-radius:2px;outline:none}
+.setting-range::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent-green);cursor:pointer}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);z-index:4000;
+  background:var(--bg-card);backdrop-filter:blur(20px);border:1px solid var(--accent-green);border-radius:var(--radius-sm);
+  padding:12px 24px;font-size:14px;color:var(--text-primary);box-shadow:var(--glow-green);transition:transform 0.3s ease}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* Animations */
+@keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== BLACK TECH FEATURES ===== */
+
+/* Neck Yoga Coach (innovative tilt) */
+.neck-yoga-overlay{position:fixed;top:0;left:0;width:100%;height:100%;z-index:4500;background:rgba(10,14,26,0.92);
+  backdrop-filter:blur(20px);display:none;align-items:center;justify-content:center;flex-direction:column}
+.neck-yoga-overlay.show{display:flex}
+.neck-yoga-overlay .yoga-stage{position:relative;width:360px;height:360px;display:flex;align-items:center;justify-content:center}
+.neck-yoga-overlay .yoga-ring{position:absolute;width:100%;height:100%;border-radius:50%;border:3px solid rgba(0,230,138,0.1)}
+.neck-yoga-overlay .yoga-progress{position:absolute;width:100%;height:100%;border-radius:50%;border:3px solid transparent;
+  border-top-color:var(--accent-green);border-right-color:var(--accent-green);transition:transform 0.3s ease;
+  box-shadow:0 0 20px rgba(0,230,138,0.3)}
+.neck-yoga-overlay .yoga-arrow{position:absolute;width:80px;height:80px;display:flex;align-items:center;justify-content:center;
+  font-size:40px;color:var(--accent-green);transition:transform 0.8s cubic-bezier(0.4,0,0.2,1);text-shadow:0 0 20px rgba(0,230,138,0.5)}
+.neck-yoga-overlay .yoga-center{position:relative;z-index:2;text-align:center}
+.neck-yoga-overlay .yoga-action{font-size:22px;font-weight:900;color:var(--text-primary);margin-bottom:4px}
+.neck-yoga-overlay .yoga-count{font-size:48px;font-weight:900;font-family:'JetBrains Mono',monospace;color:var(--accent-green)}
+.neck-yoga-overlay .yoga-step{font-size:12px;color:var(--text-muted);margin-top:8px;font-family:'JetBrains Mono',monospace}
+.neck-yoga-overlay .yoga-dots{display:flex;gap:8px;margin-top:24px}
+.neck-yoga-overlay .yoga-dot{width:8px;height:8px;border-radius:50%;background:var(--border-color);transition:var(--transition)}
+.neck-yoga-overlay .yoga-dot.done{background:var(--accent-green)}
+.neck-yoga-overlay .yoga-dot.current{background:var(--accent-green);box-shadow:0 0 8px rgba(0,230,138,0.5);transform:scale(1.3)}
+.neck-yoga-overlay .yoga-hint{margin-top:20px;font-size:13px;color:var(--text-secondary);max-width:320px;text-align:center}
+.neck-yoga-overlay .yoga-close{position:absolute;top:20px;right:20px;width:36px;height:36px;border-radius:50%;
+  background:var(--bg-card);border:1px solid var(--border-color);color:var(--text-secondary);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-family:inherit}
+
+/* Immersive Break Space */
+.break-space{position:fixed;top:0;left:0;width:100%;height:100%;z-index:4600;background:linear-gradient(180deg,#0a0e1a,#0d1117);
+  display:none;align-items:center;justify-content:center;flex-direction:column;overflow:hidden}
+.break-space.show{display:flex}
+.break-space .starfield{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+.break-space .star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;animation:twinkle 3s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:0.2;transform:scale(1)}50%{opacity:1;transform:scale(1.5)}}
+.break-space .nebula{position:absolute;width:600px;height:600px;border-radius:50%;filter:blur(80px);opacity:0.15;animation:nebulaFloat 20s ease-in-out infinite}
+.break-space .nebula-1{background:var(--accent-green);top:10%;left:10%}
+.break-space .nebula-2{background:var(--accent-purple);bottom:10%;right:10%;animation-delay:-10s}
+@keyframes nebulaFloat{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-30px) scale(1.2)}}
+.break-space .bs-breath{width:240px;height:240px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;z-index:2}
+.break-space .bs-breath .ring{position:absolute;width:100%;height:100%;border-radius:50%;border:2px solid rgba(0,230,138,0.15)}
+.break-space .bs-breath .core{width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,rgba(0,230,138,0.4),rgba(0,230,138,0.05));
+  border:2px solid var(--accent-green);transition:all 4s ease-in-out;box-shadow:0 0 60px rgba(0,230,138,0.3)}
+.break-space.animate .bs-breath .core{animation:bsBreathe 8s ease-in-out infinite}
+@keyframes bsBreathe{0%,100%{transform:scale(1);opacity:0.4}50%{transform:scale(3);opacity:1}}
+.break-space .bs-text{position:absolute;font-size:16px;color:var(--accent-green);font-weight:500;letter-spacing:3px;z-index:3}
+.break-space .bs-countdown{margin-top:30px;font-size:72px;font-weight:900;font-family:'JetBrains Mono',monospace;color:var(--text-primary);z-index:2}
+.break-space .bs-scene-label{margin-top:8px;font-size:14px;color:var(--text-secondary);z-index:2}
+.break-space .bs-skip{margin-top:30px;padding:10px 28px;border-radius:100px;font-size:13px;cursor:pointer;
+  border:1px solid var(--border-color);background:transparent;color:var(--text-muted);font-family:inherit;transition:var(--transition);z-index:2}
+.break-space .bs-skip:hover{color:var(--text-primary);border-color:var(--text-secondary)}
+.break-space .bs-scenes{position:absolute;bottom:30px;display:flex;gap:12px;z-index:2}
+.break-space .bs-scene-btn{padding:8px 16px;border-radius:100px;font-size:12px;cursor:pointer;border:1px solid var(--border-color);
+  background:var(--bg-card);color:var(--text-secondary);font-family:inherit;transition:var(--transition)}
+.break-space .bs-scene-btn.active{border-color:var(--accent-green);color:var(--accent-green);background:rgba(0,230,138,0.08)}
+
+/* Water Drop Reminder */
+.water-drop-container{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:3500;overflow:hidden}
+.water-drop{position:absolute;top:-40px;width:24px;height:32px;pointer-events:none}
+.water-drop svg{width:100%;height:100%}
+.water-ripple{position:absolute;border-radius:50%;border:2px solid var(--accent-cyan);pointer-events:none;animation:rippleExpand 1.5s ease-out forwards}
+@keyframes rippleExpand{0%{width:0;height:0;opacity:0.8}100%{width:200px;height:200px;opacity:0}}
+.water-banner{position:fixed;top:70px;right:24px;z-index:3400;background:var(--bg-card);backdrop-filter:blur(20px);
+  border:1px solid var(--accent-cyan);border-radius:var(--radius-md);padding:14px 20px;display:none;align-items:center;gap:12px;
+  box-shadow:var(--glow-cyan);max-width:280px}
+.water-banner.show{display:flex;animation:slideInRight 0.4s ease-out}
+@keyframes slideInRight{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.water-banner .wb-icon{width:36px;height:36px;border-radius:50%;background:rgba(0,212,255,0.15);display:flex;align-items:center;justify-content:center;color:var(--accent-cyan);flex-shrink:0}
+.water-banner .wb-text{font-size:13px;color:var(--text-primary)}
+.water-banner .wb-text strong{color:var(--accent-cyan)}
+.water-banner .wb-btn{padding:4px 12px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:none;
+  background:var(--accent-cyan);color:var(--bg-primary);font-family:inherit;flex-shrink:0}
+
+/* Sedentary Pulse Alert */
+.sedentary-pulse{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:3300;display:none}
+.sedentary-pulse.show{display:block}
+.sedentary-pulse::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;
+  box-shadow:inset 0 0 80px rgba(239,68,68,0.3);animation:sedentaryPulse 2s ease-in-out infinite}
+@keyframes sedentaryPulse{0%,100%{box-shadow:inset 0 0 60px rgba(239,68,68,0.15)}50%{box-shadow:inset 0 0 120px rgba(239,68,68,0.4)}}
+.sedentary-banner{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:3400;
+  background:var(--bg-card);backdrop-filter:blur(20px);border:1px solid var(--accent-red);border-radius:var(--radius-md);
+  padding:16px 24px;display:none;align-items:center;gap:16px;box-shadow:0 0 20px rgba(239,68,68,0.2);max-width:90vw}
+.sedentary-banner.show{display:flex}
+.sedentary-banner .sb-icon{width:40px;height:40px;border-radius:50%;background:rgba(239,68,68,0.15);display:flex;align-items:center;justify-content:center;color:var(--accent-red);flex-shrink:0;animation:sbIconPulse 1.5s ease-in-out infinite}
+@keyframes sbIconPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.sedentary-banner .sb-text{font-size:13px;color:var(--text-primary)}
+.sedentary-banner .sb-text strong{color:var(--accent-red)}
+.sedentary-banner .sb-time{font-family:'JetBrains Mono',monospace;color:var(--accent-orange);font-size:18px;font-weight:700}
+.sedentary-banner .sb-btn{padding:6px 16px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:none;
+  background:var(--accent-red);color:#fff;font-family:inherit}
+
+/* Pomodoro Garden */
+.garden-container{background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:24px;margin-top:16px}
+.garden-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.garden-header h4{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.garden-stats{font-size:12px;color:var(--text-muted);font-family:'JetBrains Mono',monospace}
+.garden-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;min-height:80px}
+.garden-cell{aspect-ratio:1;border-radius:4px;background:rgba(100,116,139,0.05);display:flex;align-items:center;justify-content:center;font-size:16px;transition:var(--transition)}
+.garden-cell.tree{background:rgba(0,230,138,0.08);animation:treeGrow 0.5s ease-out}
+.garden-cell.flower{background:rgba(168,85,247,0.08);animation:treeGrow 0.5s ease-out}
+@keyframes treeGrow{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.garden-legend{display:flex;gap:16px;margin-top:12px;font-size:11px;color:var(--text-muted)}
+.garden-legend span{display:flex;align-items:center;gap:4px}
+
+/* Eye Care Color Temperature */
+.eye-care-overlay{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:998;
+  background:rgba(255,180,80,0);transition:background 3s ease}
+.eye-care-overlay.night{background:rgba(255,160,60,0.06)}
+.eye-care-overlay.late-night{background:rgba(255,140,40,0.1)}
+.eye-care-overlay .ec-indicator{position:absolute;bottom:16px;right:16px;padding:6px 14px;border-radius:100px;
+  background:var(--bg-card);border:1px solid var(--border-color);font-size:11px;color:var(--text-muted);
+  font-family:'JetBrains Mono',monospace;display:flex;align-items:center;gap:6px;opacity:0;transition:opacity 0.5s}
+.eye-care-overlay.night .ec-indicator,.eye-care-overlay.late-night .ec-indicator{opacity:1}
+.eye-care-overlay .ec-indicator .dot{width:6px;height:6px;border-radius:50%;background:var(--accent-orange)}
+
+/* Page Tilt Mode (legacy, kept for compatibility) */
+body.tilt-left{transform:rotate(-3deg) scale(0.98);transform-origin:center top;transition:transform 0.8s cubic-bezier(0.4,0,0.2,1)}
+body.tilt-right{transform:rotate(3deg) scale(0.98);transform-origin:center top;transition:transform 0.8s cubic-bezier(0.4,0,0.2,1)}
+body.tilt-left .nav,body.tilt-right .nav{transform:rotate(0deg) scale(1.02)}
+
+/* Fatigue Overlay */
+.fatigue-overlay{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999;
+  background:rgba(255,200,100,0);transition:background 3s ease,backdrop-filter 3s ease;backdrop-filter:blur(0px)}
+.fatigue-overlay.active{background:rgba(255,200,100,0.06);backdrop-filter:blur(0.5px)}
+.fatigue-overlay.warn{background:rgba(255,160,60,0.12);backdrop-filter:blur(1.5px)}
+.fatigue-overlay.danger{background:rgba(255,80,40,0.18);backdrop-filter:blur(3px)}
+.fatigue-overlay.danger::after{content:'⚠ 该休息了';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-size:48px;font-weight:900;color:rgba(255,255,255,0.15);text-align:center;animation:fatiguePulse 2s ease-in-out infinite}
+@keyframes fatiguePulse{0%,100%{opacity:0.3}50%{opacity:0.6}}
+/* Fatigue status badge */
+.fatigue-badge{position:fixed;bottom:24px;left:24px;z-index:3400;background:var(--bg-card);backdrop-filter:blur(20px);
+  border:1px solid var(--border-color);border-radius:var(--radius-md);padding:10px 16px;display:none;align-items:center;gap:10px;
+  font-size:12px;transition:var(--transition)}
+.fatigue-badge.show{display:flex}
+.fatigue-badge .fb-dot{width:8px;height:8px;border-radius:50%;transition:var(--transition)}
+.fatigue-badge .fb-time{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:14px}
+.fatigue-badge.level-0{border-color:var(--accent-green)}.fatigue-badge.level-0 .fb-dot{background:var(--accent-green)}
+.fatigue-badge.level-1{border-color:var(--accent-orange)}.fatigue-badge.level-1 .fb-dot{background:var(--accent-orange)}
+.fatigue-badge.level-2{border-color:var(--accent-orange)}.fatigue-badge.level-2 .fb-dot{background:var(--accent-orange);animation:fatiguePulse 1.5s infinite}
+.fatigue-badge.level-3{border-color:var(--accent-red)}.fatigue-badge.level-3 .fb-dot{background:var(--accent-red);animation:fatiguePulse 1s infinite}
+
+/* Lock Screen */
+.lockscreen{position:fixed;top:0;left:0;width:100%;height:100%;z-index:5000;background:rgba(10,14,26,0.97);
+  backdrop-filter:blur(30px);display:none;align-items:center;justify-content:center;flex-direction:column;opacity:0;transition:opacity 0.5s ease}
+.lockscreen.show{display:flex;opacity:1}
+.lockscreen .lock-breath{width:300px;height:300px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle,rgba(0,230,138,0.1),transparent 70%);border:2px solid rgba(0,230,138,0.2)}
+.lockscreen .lock-breath .inner{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(0,230,138,0.3),rgba(0,230,138,0.05));
+  border:2px solid var(--accent-green);transition:transform 4s ease-in-out,opacity 4s ease-in-out;box-shadow:0 0 40px rgba(0,230,138,0.3)}
+.lockscreen.animate .lock-breath .inner{animation:lockBreathe 8s ease-in-out infinite}
+@keyframes lockBreathe{0%,100%{transform:scale(1);opacity:0.5}50%{transform:scale(2.5);opacity:1}}
+.lockscreen .lock-text{position:absolute;font-size:18px;color:var(--accent-green);font-weight:500;text-transform:uppercase;letter-spacing:4px}
+.lockscreen .lock-countdown{margin-top:40px;font-size:64px;font-weight:900;font-family:'JetBrains Mono',monospace;color:var(--text-primary)}
+.lockscreen .lock-hint{margin-top:16px;font-size:13px;color:var(--text-muted);text-align:center;max-width:400px}
+.lockscreen .lock-skip{margin-top:32px;padding:10px 32px;border-radius:100px;font-size:13px;font-weight:600;cursor:pointer;
+  border:1px solid var(--border-color);background:transparent;color:var(--text-muted);font-family:inherit;transition:var(--transition);opacity:0.5}
+.lockscreen .lock-skip:hover{opacity:1;color:var(--text-primary);border-color:var(--text-secondary)}
+.lockscreen .lock-skip.ready{opacity:1;animation:skipPulse 1.5s ease-in-out infinite;color:var(--accent-green);border-color:var(--accent-green)}
+@keyframes skipPulse{0%,100%{box-shadow:0 0 0 0 rgba(0,230,138,0.2)}50%{box-shadow:0 0 0 12px rgba(0,230,138,0)}}
+
+/* Particle Celebration */
+.particle-container{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:4000;overflow:hidden}
+.particle{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none}
+
+/* 3D Parallax Tilt */
+.parallax-active .app{transition:transform 0.1s ease-out;transform-style:preserve-3d;perspective:1000px}
+.parallax-active .dash-card,.parallax-active .relax-card,.parallax-active .timer-ring-container{transition:transform 0.15s ease-out;transform-style:preserve-3d}
+
+/* Black Tech View */
+.tech-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.tech-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:28px;cursor:pointer;
+  transition:var(--transition);position:relative;overflow:hidden}
+.tech-card::before{content:'';position:absolute;top:0;left:0;width:100%;height:3px;opacity:0;transition:var(--transition)}
+.tech-card:hover{transform:translateY(-4px);border-color:rgba(0,230,138,0.3)}
+.tech-card:hover::before{opacity:1}
+.tech-card.active::before{opacity:1}
+.tech-card .tech-icon{width:56px;height:56px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.tech-card .tech-badge{position:absolute;top:16px;right:16px;padding:3px 10px;border-radius:100px;font-size:10px;font-weight:700;
+  text-transform:uppercase;letter-spacing:1px;font-family:'JetBrains Mono',monospace}
+.tech-card .tech-badge.hot{background:rgba(239,68,68,0.15);color:var(--accent-red)}
+.tech-card .tech-badge.new{background:rgba(0,230,138,0.15);color:var(--accent-green)}
+.tech-card .tech-badge.cool{background:rgba(0,212,255,0.15);color:var(--accent-cyan)}
+.tech-card h3{font-size:18px;font-weight:700;margin-bottom:6px}
+.tech-card .tech-desc{font-size:13px;color:var(--text-secondary);margin-bottom:12px;line-height:1.6}
+.tech-card .tech-toggle{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-muted)}
+.tech-card .tech-toggle .dot{width:8px;height:8px;border-radius:50%;background:var(--text-muted);transition:var(--transition)}
+.tech-card.active .tech-toggle .dot{background:var(--accent-green);box-shadow:0 0 8px rgba(0,230,138,0.5)}
+.tech-card.active .tech-toggle{color:var(--accent-green)}
+
+/* Tilt Control Panel */
+.tilt-control{position:fixed;bottom:24px;right:24px;z-index:3000;background:var(--bg-card);backdrop-filter:blur(20px);
+  border:1px solid var(--accent-green);border-radius:var(--radius-md);padding:16px 20px;display:none;align-items:center;gap:16px;
+  box-shadow:var(--glow-green)}
+.tilt-control.show{display:flex}
+.tilt-control .tilt-label{font-size:12px;color:var(--text-secondary);font-weight:500}
+.tilt-control .tilt-angle{font-size:20px;font-weight:900;font-family:'JetBrains Mono',monospace;color:var(--accent-green);min-width:50px;text-align:center}
+.tilt-control button{width:36px;height:36px;border-radius:50%;border:1px solid var(--border-color);background:var(--bg-card);
+  color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--transition);font-family:inherit}
+.tilt-control button:hover{border-color:var(--accent-green);color:var(--accent-green)}
+
+/* Responsive */
+@media(max-width:768px){
+  .nav{padding:12px 16px}
+  .nav-links{display:none}
+  .nav-status .nav-timer{font-size:12px;padding:4px 10px}
+  .view{padding:20px 16px}
+  .timer-ring-container{width:260px;height:260px}
+  .timer-display{font-size:42px}
+  .dash-row{grid-template-columns:1fr}
+  .relax-modal-content{padding:24px}
+}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg-primary)}
+::-webkit-scrollbar-thumb{background:var(--text-muted);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text-secondary)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-glow bg-glow-1"></div>
+<div class="bg-glow bg-glow-2"></div>
+<div class="bg-glow bg-glow-3"></div>
+
+<!-- Navigation -->
+<nav class="nav">
+  <a href="#" class="nav-logo">
+    <svg viewBox="0 0 28 28" fill="none"><rect x="2" y="2" width="24" height="24" rx="6" stroke="currentColor" stroke-width="2"/><path d="M9 14l3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    CodeFuel
+  </a>
+  <ul class="nav-links">
+    <li><a data-view="timer" class="active" data-i18n="nav.timer">计时器</a></li>
+    <li><a data-view="dashboard" data-i18n="nav.dashboard">看板</a></li>
+    <li><a data-view="relax" data-i18n="nav.relax">放松</a></li>
+    <li><a data-view="ai" data-i18n="nav.ai">AI 建议</a></li>
+    <li><a data-view="tech" data-i18n="nav.tech">黑科技</a></li>
+    <li><a data-view="settings" data-i18n="nav.settings">设置</a></li>
+  </ul>
+  <div class="nav-status">
+    <span class="nav-timer" id="navTimer">25:00</span>
+  </div>
+</nav>
+
+<!-- Break Notification -->
+<div class="break-notification" id="breakNotification" style="display:none">
+  <div class="icon">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/><circle cx="12" cy="12" r="3"/></svg>
+  </div>
+  <div class="text">
+    <h4 id="breakTitle">休息时间到！</h4>
+    <p id="breakDesc">站起来活动一下，喝杯水</p>
+  </div>
+  <div class="actions">
+    <button class="btn-small accept" id="btnAcceptBreak">开始休息</button>
+    <button class="btn-small skip" id="btnSkipBreak">跳过</button>
+    <button class="btn-small skip" id="btnCloseBreak" style="padding:6px 10px;font-size:16px;line-height:1">×</button>
+  </div>
+</div>
+
+<!-- Main App -->
+<div class="app">
+  <!-- Timer View -->
+  <div class="view active" id="view-timer">
+    <div class="timer-hero">
+      <div class="timer-mode-tabs">
+        <button class="timer-mode-tab active" data-mode="pomodoro">番茄钟 25/5</button>
+        <button class="timer-mode-tab" data-mode="5217">52/17 法则</button>
+        <button class="timer-mode-tab" data-mode="custom">自由模式</button>
+      </div>
+      <div class="timer-ring-container">
+        <svg class="timer-ring" width="320" height="320" viewBox="0 0 320 320">
+          <circle class="timer-ring-bg" cx="160" cy="160" r="140"/>
+          <circle class="timer-ring-progress" id="ringProgress" cx="160" cy="160" r="140"
+            stroke-dasharray="879.6" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-center">
+          <div class="timer-display" id="timerDisplay">25:00</div>
+          <div class="timer-label" id="timerLabel">专注编码</div>
+          <div class="timer-session" id="timerSession">第 1 轮 · 今日完成 0 次</div>
+        </div>
+      </div>
+      <div class="timer-controls">
+        <button class="btn-circle secondary" id="resetBtn" title="重置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+        <button class="btn-circle primary" id="startBtn" title="开始/暂停">
+          <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <svg id="pauseIcon" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        </button>
+        <button class="btn-circle secondary" id="skipBtn" title="跳过">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+        </button>
+      </div>
+      <div class="timer-info">
+        <div class="timer-info-item">
+          <div class="label">今日专注</div>
+          <div class="value" id="todayFocus">0h 0m</div>
+        </div>
+        <div class="timer-info-item">
+          <div class="label">完成轮数</div>
+          <div class="value" id="todayRounds">0</div>
+        </div>
+        <div class="timer-info-item">
+          <div class="label">休息次数</div>
+          <div class="value" id="todayBreaks">0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard View -->
+  <div class="view" id="view-dashboard">
+    <div class="dash-grid">
+      <div class="dash-card">
+        <div class="card-icon green">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="card-label">今日编码时长</div>
+        <div class="card-value green" id="dashCodingTime">0h 0m</div>
+        <div class="card-change" id="dashCodingChange">开始你的第一次专注</div>
+      </div>
+      <div class="dash-card">
+        <div class="card-icon cyan">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/></svg>
+        </div>
+        <div class="card-label">休息次数</div>
+        <div class="card-value cyan" id="dashBreakCount">0</div>
+        <div class="card-change">达标率 0%</div>
+      </div>
+      <div class="dash-card">
+        <div class="card-icon purple">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <div class="card-label">疲劳指数</div>
+        <div class="card-value purple" id="dashFatigue">低</div>
+        <div class="card-change" id="dashFatigueDesc">状态良好</div>
+      </div>
+      <div class="dash-card">
+        <div class="card-icon orange">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg>
+        </div>
+        <div class="card-label">连续天数</div>
+        <div class="card-value orange" id="dashStreak">0</div>
+        <div class="card-change">坚持就是胜利</div>
+      </div>
+    </div>
+
+    <div class="dash-row">
+      <div class="dash-panel">
+        <div class="dash-panel-title"><span class="dot"></span>本周编码统计</div>
+        <div class="week-chart" id="weekChart"></div>
+      </div>
+      <div class="dash-panel">
+        <div class="dash-panel-title"><span class="dot" style="background:var(--accent-cyan)"></span>饮水追踪</div>
+        <div class="water-tracker">
+          <div class="water-cups" id="waterCups"></div>
+          <div class="water-info">已饮水 <strong id="waterCount">0</strong> / 8 杯 · 点击杯子记录</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-row">
+      <div class="dash-panel">
+        <div class="dash-panel-title"><span class="dot" style="background:var(--accent-green)"></span>健康评分</div>
+        <div class="health-score-container">
+          <div class="health-score-ring">
+            <svg width="100" height="100" viewBox="0 0 100 100">
+              <circle class="score-bg" cx="50" cy="50" r="42"/>
+              <circle class="score-progress" id="scoreRing" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9"/>
+            </svg>
+            <div class="score-text" id="scoreText">0</div>
+          </div>
+          <div class="health-score-info">
+            <h4 id="scoreLevel">尚未评估</h4>
+            <p id="scoreAdvice">完成第一次专注后查看评分</p>
+          </div>
+        </div>
+      </div>
+      <div class="dash-panel">
+        <div class="dash-panel-title"><span class="dot" style="background:var(--accent-orange)"></span>今日时间线</div>
+        <div id="timeline" style="font-size:13px;color:var(--text-secondary);line-height:2.2">
+          <div style="color:var(--text-muted);text-align:center;padding:20px 0">暂无记录，开始你的第一次专注吧</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Relax View -->
+  <div class="view" id="view-relax">
+    <div style="text-align:center;margin-bottom:32px">
+      <h2 style="font-size:28px;font-weight:900;margin-bottom:8px">程序员专属放松教程</h2>
+      <p style="font-size:14px;color:var(--text-secondary)">碎片化放松方案，专为工位场景设计</p>
+    </div>
+    <div class="relax-grid">
+      <div class="relax-card" onclick="startRelax('eye')">
+        <div class="relax-icon cyan">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </div>
+        <h3>眼部放松操</h3>
+        <div class="duration">1 分钟 · 6 个动作</div>
+        <p>20-20-20 法则，眼球转动，远近聚焦，缓解眼疲劳</p>
+      </div>
+      <div class="relax-card" onclick="startRelax('neck')">
+        <div class="relax-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="3"/><path d="M12 8v8m-4 0h8"/></svg>
+        </div>
+        <h3>颈椎拉伸</h3>
+        <div class="duration">3 分钟 · 8 个动作</div>
+        <p>颈部前后左右拉伸，旋转运动，缓解颈椎压力</p>
+      </div>
+      <div class="relax-card" onclick="startRelax('breath')">
+        <div class="relax-icon green">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a5 5 0 015 5v3a5 5 0 01-10 0V7a5 5 0 015-5z"/><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/></svg>
+        </div>
+        <h3>正念呼吸</h3>
+        <div class="duration">5 分钟 · 4 轮呼吸</div>
+        <p>4-7-8 呼吸法，深度放松神经系统，快速恢复精力</p>
+      </div>
+      <div class="relax-card" onclick="startRelax('shoulder')">
+        <div class="relax-icon orange">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/><circle cx="12" cy="12" r="3"/></svg>
+        </div>
+        <h3>肩背活动</h3>
+        <div class="duration">2 分钟 · 6 个动作</div>
+        <p>肩部环绕，扩胸运动，背部拉伸，告别久坐僵硬</p>
+      </div>
+      <div class="relax-card" onclick="startRelax('hand')">
+        <div class="relax-icon cyan">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+        </div>
+        <h3>手部放松操</h3>
+        <div class="duration">1 分钟 · 8 个动作</div>
+        <p>手指张合、手腕弯曲、合十下压，预防鼠标手腱鞘炎</p>
+      </div>
+      <div class="relax-card" onclick="startRelax('waist')">
+        <div class="relax-icon green">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2v20"/><path d="M2 12h20" stroke-dasharray="3 3"/></svg>
+        </div>
+        <h3>腰部拉伸</h3>
+        <div class="duration">2 分钟 · 9 个动作</div>
+        <p>侧弯拉伸、前屈触尖、腰部旋转画圈，缓解久坐腰痛</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI View -->
+  <div class="view" id="view-ai">
+    <div class="ai-container">
+      <div class="ai-header">
+        <h2>AI 健康建议引擎</h2>
+        <p>基于你的编码行为数据，智能分析并推荐最佳休息方案</p>
+      </div>
+      <div class="ai-suggestions" id="aiSuggestions"></div>
+      <div class="ai-analysis">
+        <h3>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-orange)" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+          编码行为分析
+        </h3>
+        <div class="ai-analysis-row">
+          <span class="label">平均专注时长</span>
+          <span class="value" id="aiAvgFocus">--</span>
+        </div>
+        <div class="ai-analysis-row">
+          <span class="label">最佳编码时段</span>
+          <span class="value" id="aiBestTime">--</span>
+        </div>
+        <div class="ai-analysis-row">
+          <span class="label">休息规律性</span>
+          <span class="value" id="aiBreakRegularity">--</span>
+        </div>
+        <div class="ai-analysis-row">
+          <span class="label">疲劳趋势</span>
+          <span class="value" id="aiFatigueTrend">--</span>
+        </div>
+        <div class="ai-analysis-row">
+          <span class="label">建议调整</span>
+          <span class="value" id="aiAdjustment">--</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Black Tech View -->
+  <div class="view" id="view-tech">
+    <div style="text-align:center;margin-bottom:32px">
+      <h2 style="font-size:28px;font-weight:900;margin-bottom:8px">黑科技实验室</h2>
+      <p style="font-size:14px;color:var(--text-secondary)">炫酷健康技能 · 灵感来自黑客松冠军作品</p>
+    </div>
+    <div class="tech-grid">
+      <div class="tech-card" id="techNeckYoga" onclick="startNeckYoga()">
+        <div class="tech-badge hot">原创</div>
+        <div class="tech-icon" style="background:rgba(0,230,138,0.12);color:var(--accent-green)">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="3"/><path d="M12 8v8"/><path d="M8 12h8"/><path d="M9 16l-2 4"/><path d="M15 16l2 4"/></svg>
+        </div>
+        <h3>颈椎瑜伽教练</h3>
+        <div class="tech-desc">全屏沉浸式颈部运动引导：页面随动作缓慢倾斜，配合呼吸节奏和进度追踪。6 组动作完整课程，不是简单倾斜而是有指导的颈椎放松。</div>
+        <div class="tech-toggle"><span class="dot" style="background:var(--accent-green)"></span><span>点击开始课程</span></div>
+      </div>
+
+      <div class="tech-card" id="techBreakSpace" onclick="startBreakSpace()">
+        <div class="tech-badge new">NEW</div>
+        <div class="tech-icon" style="background:rgba(168,85,247,0.12);color:var(--accent-purple)">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+        </div>
+        <h3>沉浸式休息空间</h3>
+        <div class="tech-desc">全屏星空粒子场景，配合呼吸引导动画和倒计时。3 种场景切换：星空、极光、深海。休息时进入另一个世界。</div>
+        <div class="tech-toggle"><span class="dot" style="background:var(--accent-purple)"></span><span>点击进入</span></div>
+      </div>
+
+      <div class="tech-card" id="techWaterDrop" onclick="toggleWaterReminder()">
+        <div class="tech-badge cool">COOL</div>
+        <div class="tech-icon" style="background:rgba(0,212,255,0.12);color:var(--accent-cyan)">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg>
+        </div>
+        <h3>智能水滴提醒</h3>
+        <div class="tech-desc">屏幕顶部水滴下落动画提醒喝水，喝水后水波纹扩散效果。每 45 分钟自动触发，点击确认完成饮水。</div>
+        <div class="tech-toggle"><span class="dot"></span><span>点击开启</span></div>
+      </div>
+
+      <div class="tech-card" id="techSedentary" onclick="toggleSedentaryAlert()">
+        <div class="tech-badge hot">HOT</div>
+        <div class="tech-icon" style="background:rgba(239,68,68,0.12);color:var(--accent-red)">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14"/><path d="M7 17v-5a5 5 0 0110 0v5"/><circle cx="12" cy="4" r="2"/></svg>
+        </div>
+        <h3>久坐脉冲警报</h3>
+        <div class="tech-desc">检测鼠标键盘活动，超过 30 分钟无大幅活动时，屏幕边缘红色脉冲呼吸警告，底部弹出提醒条。</div>
+        <div class="tech-toggle"><span class="dot"></span><span>点击开启</span></div>
+      </div>
+
+      <div class="tech-card" id="techGarden" onclick="toggleGarden()">
+        <div class="tech-badge new">NEW</div>
+        <div class="tech-icon" style="background:rgba(0,230,138,0.12);color:var(--accent-green)">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V8"/><path d="M12 8l-4-4h8z"/><path d="M12 14l-3-3h6z"/><path d="M12 18l-2-2h4z"/></svg>
+        </div>
+        <h3>番茄花园</h3>
+        <div class="tech-desc">每完成一轮专注种一棵树，连续 3 轮开花。看板页显示你的专注花园，可视化你的坚持。10 棵树解锁森林成就。</div>
+        <div class="tech-toggle"><span class="dot"></span><span>点击开启</span></div>
+      </div>
+
+      <div class="tech-card" id="techEyeCare" onclick="toggleEyeCare()">
+        <div class="tech-badge cool">COOL</div>
+        <div class="tech-icon" style="background:rgba(245,158,11,0.12);color:var(--accent-orange)">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 000 20z" fill="currentColor" opacity="0.3"/></svg>
+        </div>
+        <h3>护眼色温模式</h3>
+        <div class="tech-desc">根据当前时间自动调整页面色温：18 点后暖黄滤镜，22 点后加深暖色。减少蓝光，保护视力，右下角显示状态。</div>
+        <div class="tech-toggle"><span class="dot"></span><span>点击开启</span></div>
+      </div>
+
+      <div class="tech-card" id="techFatigue" onclick="toggleFatigueFilter()">
+        <div class="tech-badge new">NEW</div>
+        <div class="tech-icon" style="background:rgba(245,158,11,0.12);color:var(--accent-orange)">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        </div>
+        <h3>疲劳渐变滤镜</h3>
+        <div class="tech-desc">编码时间越长，页面越模糊越暖。专注 1 小时轻微变暖，2 小时明显模糊，3 小时强制红色警告。</div>
+        <div class="tech-toggle"><span class="dot"></span><span>点击开启</span></div>
+      </div>
+
+      <div class="tech-card" id="techLock" onclick="toggleLockScreen()">
+        <div class="tech-badge cool">COOL</div>
+        <div class="tech-icon" style="background:rgba(0,212,255,0.12);color:var(--accent-cyan)">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+        </div>
+        <h3>强制休息锁屏</h3>
+        <div class="tech-desc">休息时间到时，全屏沉浸式呼吸引导覆盖屏幕，10 秒后才能解锁。无法跳过，强制放松。</div>
+        <div class="tech-toggle"><span class="dot"></span><span>点击开启</span></div>
+      </div>
+
+      <div class="tech-card" id="techParticle" onclick="toggleParticleEffect()">
+        <div class="tech-badge new">NEW</div>
+        <div class="tech-icon" style="background:rgba(168,85,247,0.12);color:var(--accent-purple)">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="2 3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+        </div>
+        <h3>粒子庆祝效果</h3>
+        <div class="tech-desc">每完成一轮专注，彩色粒子从屏幕中心爆炸扩散，配合音效，给你满满的成就感。</div>
+        <div class="tech-toggle"><span class="dot"></span><span>点击开启</span></div>
+      </div>
+
+      <div class="tech-card" id="techParallax" onclick="toggleParallaxTilt()">
+        <div class="tech-badge cool">COOL</div>
+        <div class="tech-icon" style="background:rgba(0,212,255,0.12);color:var(--accent-cyan)">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <h3>3D 视差倾斜</h3>
+        <div class="tech-desc">页面跟随鼠标移动产生 3D 倾斜效果，增加深度感。轻微的动态让眼睛更舒适，减少视觉疲劳。</div>
+        <div class="tech-toggle"><span class="dot"></span><span>点击开启</span></div>
+      </div>
+
+      <div class="tech-card" onclick="testParticleEffect()">
+        <div class="tech-badge hot">DEMO</div>
+        <div class="tech-icon" style="background:rgba(239,68,68,0.12);color:var(--accent-red)">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <h3>试一试粒子效果</h3>
+        <div class="tech-desc">点击立即触发一次粒子爆炸效果，预览庆祝动画。搭配音效更佳。</div>
+        <div class="tech-toggle"><span class="dot" style="background:var(--accent-red)"></span><span>点击触发</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings View -->
+  <div class="view" id="view-settings">
+    <div class="settings-container">
+      <div class="setting-group">
+        <h3>计时器设置</h3>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">默认计时模式</div>
+            <div class="setting-desc">选择你偏好的工作节奏</div>
+          </div>
+          <select class="setting-select" id="setMode">
+            <option value="pomodoro">番茄钟 25/5</option>
+            <option value="5217">52/17 法则</option>
+            <option value="custom">自由模式</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">专注时长（分钟）</div>
+            <div class="setting-desc">自由模式下可自定义</div>
+          </div>
+          <input type="range" class="setting-range" id="setFocusMin" min="10" max="90" value="25" step="5">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--accent-green);min-width:30px" id="setFocusVal">25</span>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">休息时长（分钟）</div>
+            <div class="setting-desc">短休息时间</div>
+          </div>
+          <input type="range" class="setting-range" id="setBreakMin" min="3" max="20" value="5" step="1">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--accent-green);min-width:30px" id="setBreakVal">5</span>
+        </div>
+      </div>
+      <div class="setting-group">
+        <h3>提醒设置</h3>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">饮水提醒</div>
+            <div class="setting-desc">每 30 分钟提醒喝水</div>
+          </div>
+          <div class="toggle on" id="setWater" onclick="this.classList.toggle('on');saveSettings()"></div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">久坐提醒</div>
+            <div class="setting-desc">连续编码超过 1 小时提醒起身</div>
+          </div>
+          <div class="toggle on" id="setSedentary" onclick="this.classList.toggle('on');saveSettings()"></div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">柔性提醒</div>
+            <div class="setting-desc">使用通知而非弹窗打断</div>
+          </div>
+          <div class="toggle on" id="setFlexible" onclick="this.classList.toggle('on');saveSettings()"></div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">声音提示</div>
+            <div class="setting-desc">计时结束播放提示音</div>
+          </div>
+          <div class="toggle" id="setSound" onclick="this.classList.toggle('on');saveSettings()"></div>
+        </div>
+      </div>
+      <div class="setting-group">
+        <h3 data-i18n="settings.language">语言 / Language</h3>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">中文 / English</div>
+            <div class="setting-desc">Interface language</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button id="langZhBtn" onclick="setLang('zh')" style="padding:6px 16px;border-radius:100px;font-size:12px;cursor:pointer;border:1px solid var(--accent-green);background:rgba(0,230,138,0.08);color:var(--accent-green);font-family:inherit;font-weight:600">中文</button>
+            <button id="langEnBtn" onclick="setLang('en')" style="padding:6px 16px;border-radius:100px;font-size:12px;cursor:pointer;border:1px solid var(--border-color);background:transparent;color:var(--text-secondary);font-family:inherit;font-weight:600">English</button>
+          </div>
+        </div>
+      </div>
+      <div class="setting-group">
+        <h3 data-i18n="settings.theme">主题模式</h3>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">界面主题</div>
+            <div class="setting-desc">切换暗色/亮色模式</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button id="themeDarkBtn" onclick="setTheme('dark')" style="padding:6px 16px;border-radius:100px;font-size:12px;cursor:pointer;border:1px solid var(--accent-green);background:rgba(0,230,138,0.08);color:var(--accent-green);font-family:inherit;font-weight:600">🌙 暗色</button>
+            <button id="themeLightBtn" onclick="setTheme('light')" style="padding:6px 16px;border-radius:100px;font-size:12px;cursor:pointer;border:1px solid var(--border-color);background:transparent;color:var(--text-secondary);font-family:inherit;font-weight:600">☀️ 亮色</button>
+          </div>
+        </div>
+      </div>
+      <div class="setting-group">
+        <h3>数据管理</h3>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">导出数据</div>
+            <div class="setting-desc">下载所有数据为 JSON 文件</div>
+          </div>
+          <button class="btn-small skip" style="padding:6px 16px;border-radius:8px;font-size:13px;cursor:pointer;border:1px solid var(--accent-cyan);background:rgba(0,212,255,0.08);color:var(--accent-cyan);font-family:inherit" onclick="exportData()">📥 导出</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">导入数据</div>
+            <div class="setting-desc">从 JSON 文件恢复数据</div>
+          </div>
+          <button class="btn-small skip" style="padding:6px 16px;border-radius:8px;font-size:13px;cursor:pointer;border:1px solid var(--accent-green);background:rgba(0,230,138,0.08);color:var(--accent-green);font-family:inherit" onclick="document.getElementById('importFile').click()">📤 导入</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">清空今日数据</div>
+            <div class="setting-desc">重置今日所有编码记录</div>
+          </div>
+          <button class="btn-small skip" style="padding:6px 16px;border-radius:8px;font-size:13px;cursor:pointer;border:1px solid var(--border-color);background:transparent;color:var(--text-secondary);font-family:inherit" onclick="clearTodayData()">清空</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">清空所有数据</div>
+            <div class="setting-desc">删除所有历史记录</div>
+          </div>
+          <button class="btn-small skip" style="padding:6px 16px;border-radius:8px;font-size:13px;cursor:pointer;border:1px solid var(--accent-red);background:transparent;color:var(--accent-red);font-family:inherit" onclick="clearAllData()">删除全部</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Relax Modal -->
+<div class="relax-modal" id="relaxModal">
+  <div class="relax-modal-content">
+    <button class="relax-modal-close" onclick="closeRelax()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div class="step-num" id="relaxStepNum">步骤 1 / 6</div>
+    <h2 id="relaxTitle">眼部放松操</h2>
+    <div class="step-text" id="relaxStepText">请保持坐姿端正，放松肩膀</div>
+    <div id="relaxVisual"></div>
+    <div style="display:flex;gap:12px;justify-content:center;margin-top:20px">
+      <button class="btn-small skip" style="padding:10px 24px;border-radius:8px;font-size:14px;cursor:pointer;border:1px solid var(--border-color);background:transparent;color:var(--text-secondary);font-family:inherit" id="relaxPrev" onclick="relaxPrev()">上一步</button>
+      <button class="btn-small accept" style="padding:10px 24px;border-radius:8px;font-size:14px;cursor:pointer;border:none;background:var(--accent-purple);color:#fff;font-family:inherit" id="relaxNext" onclick="relaxNext()">下一步</button>
+    </div>
+    <div style="margin-top:16px;font-size:12px;color:var(--text-muted);font-family:'JetBrains Mono',monospace" id="relaxTimer">00:00</div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Fatigue Overlay -->
+<div class="fatigue-overlay" id="fatigueOverlay"></div>
+
+<!-- Fatigue Badge -->
+<div class="fatigue-badge level-0" id="fatigueBadge">
+  <span class="fb-dot"></span>
+  <span id="fbLabel">页面活跃</span>
+  <span class="fb-time" id="fbTime">0m</span>
+</div>
+
+<!-- Lock Screen -->
+<div class="lockscreen" id="lockScreen">
+  <div class="lock-breath">
+    <div class="inner"></div>
+    <div class="lock-text" id="lockText">深呼吸</div>
+  </div>
+  <div class="lock-countdown" id="lockCountdown">10</div>
+  <div class="lock-hint" id="lockHint">休息时间到，跟随引导深呼吸放松。10 秒后可解锁。</div>
+  <button class="lock-skip" id="lockSkip" onclick="dismissLockScreen()" disabled>等待解锁...</button>
+</div>
+
+<!-- Particle Container -->
+<div class="particle-container" id="particleContainer"></div>
+
+<!-- Tilt Control -->
+<div class="tilt-control" id="tiltControl">
+  <button onclick="adjustTilt(-1)">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <div style="text-align:center">
+    <div class="tilt-label">倾斜角度</div>
+    <div class="tilt-angle" id="tiltAngle">3°</div>
+  </div>
+  <button onclick="adjustTilt(1)">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>
+  <button onclick="togglePageTilt()" style="border-color:var(--accent-red);color:var(--accent-red)">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </button>
+</div>
+
+<!-- Neck Yoga Overlay -->
+<div class="neck-yoga-overlay" id="neckYogaOverlay">
+  <button class="yoga-close" onclick="closeNeckYoga()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </button>
+  <div class="yoga-stage">
+    <div class="yoga-ring"></div>
+    <div class="yoga-progress" id="yogaProgress" style="transform:rotate(0deg)"></div>
+    <div class="yoga-arrow" id="yogaArrow">↻</div>
+    <div class="yoga-center">
+      <div class="yoga-action" id="yogaAction">向右倾斜头部</div>
+      <div class="yoga-count" id="yogaCount">5</div>
+      <div class="yoga-step" id="yogaStep">第 1 / 6 组</div>
+    </div>
+  </div>
+  <div class="yoga-dots" id="yogaDots"></div>
+  <div class="yoga-hint" id="yogaHint">跟随页面倾斜方向缓慢转动头部，感受颈椎拉伸。保持呼吸均匀。</div>
+</div>
+
+<!-- Break Space -->
+<div class="break-space" id="breakSpace">
+  <div class="starfield" id="starfield"></div>
+  <div class="nebula nebula-1" id="nebula1"></div>
+  <div class="nebula nebula-2" id="nebula2"></div>
+  <div class="bs-breath">
+    <div class="ring"></div>
+    <div class="core" id="bsCore"></div>
+    <div class="bs-text" id="bsText">深呼吸</div>
+  </div>
+  <div class="bs-countdown" id="bsCountdown">5:00</div>
+  <div class="bs-scene-label" id="bsSceneLabel">星空场景</div>
+  <button class="bs-skip" onclick="closeBreakSpace()">返回工作</button>
+  <div class="bs-scenes">
+    <button class="bs-scene-btn active" onclick="switchBreakScene('star')">星空</button>
+    <button class="bs-scene-btn" onclick="switchBreakScene('aurora')">极光</button>
+    <button class="bs-scene-btn" onclick="switchBreakScene('ocean')">深海</button>
+  </div>
+</div>
+
+<!-- Water Drop Container -->
+<div class="water-drop-container" id="waterDropContainer"></div>
+
+<!-- Water Banner -->
+<div class="water-banner" id="waterBanner">
+  <div class="wb-icon">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg>
+  </div>
+  <div class="wb-text">该喝水了！已专注 <strong id="wbMinutes">45</strong> 分钟</div>
+  <button class="wb-btn" onclick="confirmWater()">已喝</button>
+</div>
+
+<!-- Sedentary Pulse -->
+<div class="sedentary-pulse" id="sedentaryPulse"></div>
+
+<!-- Sedentary Banner -->
+<div class="sedentary-banner" id="sedentaryBanner">
+  <div class="sb-icon">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14"/><path d="M7 17v-5a5 5 0 0110 0v5"/><circle cx="12" cy="4" r="2"/></svg>
+  </div>
+  <div class="sb-text">你已久坐 <strong id="sbTime">30</strong> 分钟<br><span style="font-size:11px;color:var(--text-muted)">站起来活动一下，保护腰椎</span></div>
+  <button class="sb-btn" onclick="dismissSedentary()">活动了</button>
+</div>
+
+<!-- Eye Care Overlay -->
+<div class="eye-care-overlay" id="eyeCareOverlay">
+  <div class="ec-indicator">
+    <span class="dot"></span>
+    <span id="ecLabel">护眼模式</span>
+  </div>
+</div>
+
+<script>
+// ========== I18N INTERNATIONALIZATION ==========
+const I18N = {
+  zh: {
+    // Nav
+    'nav.timer': '计时器', 'nav.dashboard': '看板', 'nav.relax': '放松', 'nav.ai': 'AI 建议',
+    'nav.tech': '黑科技', 'nav.settings': '设置',
+    // Timer
+    'timer.focus': '专注编码', 'timer.break': '休息时间', 'timer.start': '开始', 'timer.pause': '暂停',
+    'timer.reset': '重置', 'timer.skip': '跳过', 'timer.round': '轮',
+    'timer.pomodoro': '番茄钟 25/5', 'timer.5217': '52/17 法则', 'timer.custom': '自由模式',
+    // Dashboard
+    'dash.coding': '编码时长', 'dash.breaks': '休息次数', 'dash.fatigue': '疲劳指数',
+    'dash.streak': '连续天数', 'dash.water': '饮水追踪', 'dash.score': '健康评分',
+    'dash.week': '本周统计', 'dash.timeline': '今日时间线',
+    // Relax
+    'relax.title': '放松教程', 'relax.subtitle': '跟着引导，给身体一个喘息的机会',
+    'relax.eye': '眼部放松操', 'relax.neck': '颈椎拉伸', 'relax.breath': '正念呼吸',
+    'relax.shoulder': '肩背活动', 'relax.hand': '手部放松操', 'relax.waist': '腰部拉伸',
+    'relax.step': '步骤', 'relax.prev': '上一步', 'relax.next': '下一步', 'relax.done': '完成',
+    // AI
+    'ai.title': 'AI 健康建议', 'ai.subtitle': '根据你的编码习惯智能分析',
+    'ai.analysis': '行为分析', 'ai.avgFocus': '平均专注', 'ai.bestTime': '最佳时段',
+    'ai.regularity': '休息规律', 'ai.fatigueTrend': '疲劳趋势',
+    // Tech
+    'tech.title': '黑科技实验室', 'tech.subtitle': '炫酷健康技能 · 灵感来自黑客松冠军作品',
+    // Settings
+    'settings.title': '设置', 'settings.subtitle': '自定义你的健康节奏',
+    'settings.timer': '计时器设置', 'settings.reminder': '提醒设置', 'settings.theme': '主题模式',
+    'settings.data': '数据管理', 'settings.language': '语言',
+    'settings.mode': '默认计时模式', 'settings.focusMin': '专注时长（分钟）',
+    'settings.breakMin': '休息时长（分钟）', 'settings.water': '饮水提醒',
+    'settings.sedentary': '久坐提醒', 'settings.flexible': '柔性提醒', 'settings.sound': '声音提示',
+    'settings.dark': '暗色', 'settings.light': '亮色',
+    'settings.export': '导出数据', 'settings.import': '导入数据',
+    'settings.clearToday': '清空今日数据', 'settings.clearAll': '清空所有数据',
+    // Break notification
+    'break.title': '休息时间到！', 'break.accept': '开始休息', 'break.skip': '跳过',
+    // Misc
+    'misc.cups': '杯', 'misc.minutes': '分钟', 'misc.actions': '个动作'
+  },
+  en: {
+    'nav.timer': 'Timer', 'nav.dashboard': 'Dashboard', 'nav.relax': 'Relax', 'nav.ai': 'AI Tips',
+    'nav.tech': 'Lab', 'nav.settings': 'Settings',
+    'timer.focus': 'Focus', 'timer.break': 'Break', 'timer.start': 'Start', 'timer.pause': 'Pause',
+    'timer.reset': 'Reset', 'timer.skip': 'Skip', 'timer.round': 'Round',
+    'timer.pomodoro': 'Pomodoro 25/5', 'timer.5217': '52/17 Rule', 'timer.custom': 'Custom',
+    'dash.coding': 'Coding Time', 'dash.breaks': 'Breaks', 'dash.fatigue': 'Fatigue',
+    'dash.streak': 'Streak', 'dash.water': 'Water Tracker', 'dash.score': 'Health Score',
+    'dash.week': 'This Week', 'dash.timeline': 'Today Timeline',
+    'relax.title': 'Relax Guide', 'relax.subtitle': 'Follow the guide, give your body a break',
+    'relax.eye': 'Eye Relaxation', 'relax.neck': 'Neck Stretch', 'relax.breath': 'Mindful Breathing',
+    'relax.shoulder': 'Shoulder & Back', 'relax.hand': 'Hand Exercises', 'relax.waist': 'Waist Stretch',
+    'relax.step': 'Step', 'relax.prev': 'Previous', 'relax.next': 'Next', 'relax.done': 'Done',
+    'ai.title': 'AI Health Tips', 'ai.subtitle': 'Smart analysis based on your coding habits',
+    'ai.analysis': 'Behavior Analysis', 'ai.avgFocus': 'Avg Focus', 'ai.bestTime': 'Best Time',
+    'ai.regularity': 'Break Pattern', 'ai.fatigueTrend': 'Fatigue Trend',
+    'tech.title': 'Tech Lab', 'tech.subtitle': 'Cool health features inspired by hackathon winners',
+    'settings.title': 'Settings', 'settings.subtitle': 'Customize your health rhythm',
+    'settings.timer': 'Timer Settings', 'settings.reminder': 'Reminders', 'settings.theme': 'Theme',
+    'settings.data': 'Data Management', 'settings.language': 'Language',
+    'settings.mode': 'Default Timer Mode', 'settings.focusMin': 'Focus Duration (min)',
+    'settings.breakMin': 'Break Duration (min)', 'settings.water': 'Water Reminder',
+    'settings.sedentary': 'Sedentary Alert', 'settings.flexible': 'Gentle Notification', 'settings.sound': 'Sound',
+    'settings.dark': 'Dark', 'settings.light': 'Light',
+    'settings.export': 'Export Data', 'settings.import': 'Import Data',
+    'settings.clearToday': 'Clear Today', 'settings.clearAll': 'Clear All',
+    'break.title': 'Break Time!', 'break.accept': 'Start Break', 'break.skip': 'Skip',
+    'misc.cups': 'cups', 'misc.minutes': 'min', 'misc.actions': 'steps'
+  }
+};
+
+let currentLang = localStorage.getItem('codefuel_lang') || 'zh';
+
+function t(key) {
+  return (I18N[currentLang] && I18N[currentLang][key]) || I18N.zh[key] || key;
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  localStorage.setItem('codefuel_lang', lang);
+  applyI18n();
+  // Update button styles
+  const langZh = document.getElementById('langZhBtn');
+  const langEn = document.getElementById('langEnBtn');
+  if (langZh && langEn) {
+    const activeStyle = 'padding:6px 16px;border-radius:100px;font-size:12px;cursor:pointer;border:1px solid var(--accent-green);background:rgba(0,230,138,0.08);color:var(--accent-green);font-family:inherit;font-weight:600';
+    const inactiveStyle = 'padding:6px 16px;border-radius:100px;font-size:12px;cursor:pointer;border:1px solid var(--border-color);background:transparent;color:var(--text-secondary);font-family:inherit;font-weight:600';
+    if (lang === 'en') { langZh.style.cssText = inactiveStyle; langEn.style.cssText = activeStyle; }
+    else { langZh.style.cssText = activeStyle; langEn.style.cssText = inactiveStyle; }
+  }
+  showToast(lang === 'en' ? 'Language: English' : '语言：中文');
+}
+
+function applyI18n() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    el.textContent = t(key);
+  });
+  // Update timer label
+  const label = document.getElementById('timerLabel');
+  if (label) label.textContent = State.timer.isBreak ? t('timer.break') : t('timer.focus');
+  // Update nav timer
+  updateNavTimer();
+}
+
+// ========== STATE MANAGEMENT ==========
+const State = {
+  timer: { mode:'pomodoro', isRunning:false, isBreak:false, timeLeft:25*60, currentRound:1, totalRounds:0 },
+  settings: { focusMin:25, breakMin:5, water:true, sedentary:true, flexible:true, sound:false },
+  data: { todayFocus:0, todayBreaks:0, todayRounds:0, waterCount:0, timeline:[], weekData:[], streak:0, lastDate:'' }
+};
+
+const MODES = {
+  pomodoro: { focus:25, break:5, label:'番茄钟' },
+  '5217': { focus:52, break:17, label:'52/17 法则' },
+  custom: { focus:25, break:5, label:'自由模式' }
+};
+
+const RING_CIRCUMFERENCE = 2 * Math.PI * 140;
+
+// ========== STORAGE ==========
+function loadData() {
+  try {
+    const saved = localStorage.getItem('codefuel_data');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      const today = new Date().toDateString();
+      if (parsed.lastDate !== today) {
+        // New day: shift week data
+        parsed.weekData = parsed.weekData || [];
+        parsed.weekData.push({ date: parsed.lastDate, focus: parsed.todayFocus, breaks: parsed.todayBreaks });
+        if (parsed.weekData.length > 7) parsed.weekData.shift();
+        parsed.todayFocus = 0;
+        parsed.todayBreaks = 0;
+        parsed.todayRounds = 0;
+        parsed.waterCount = 0;
+        parsed.timeline = [];
+        parsed.lastDate = today;
+        if (parsed.todayFocus > 0 || parsed.yesterdayFocus > 0) parsed.streak = (parsed.streak || 0) + 1;
+      }
+      Object.assign(State.data, parsed);
+    }
+    const settings = localStorage.getItem('codefuel_settings');
+    if (settings) Object.assign(State.settings, JSON.parse(settings));
+  } catch(e) { console.error('Load error:', e); }
+}
+
+function saveData() {
+  State.data.lastDate = new Date().toDateString();
+  localStorage.setItem('codefuel_data', JSON.stringify(State.data));
+}
+
+function saveSettings() {
+  const s = State.settings;
+  s.water = document.getElementById('setWater').classList.contains('on');
+  s.sedentary = document.getElementById('setSedentary').classList.contains('on');
+  s.flexible = document.getElementById('setFlexible').classList.contains('on');
+  s.sound = document.getElementById('setSound').classList.contains('on');
+  s.focusMin = parseInt(document.getElementById('setFocusMin').value);
+  s.breakMin = parseInt(document.getElementById('setBreakMin').value);
+  localStorage.setItem('codefuel_settings', JSON.stringify(s));
+  showToast('设置已保存');
+}
+
+// ========== TIMER ==========
+let timerInterval = null;
+let breakNotificationTimeout = null;
+let isBreakNotificationActive = false;
+
+function initTimer() {
+  const mode = State.timer.mode;
+  const cfg = MODES[mode];
+  State.timer.timeLeft = (State.settings.focusMin || cfg.focus) * 60;
+  State.timer.isBreak = false;
+  updateTimerDisplay();
+  updateRing();
+}
+
+function toggleTimer() {
+  if (State.timer.isRunning) {
+    pauseTimer();
+  } else {
+    startTimer();
+  }
+}
+
+function startTimer() {
+  State.timer.isRunning = true;
+  document.getElementById('playIcon').style.display = 'none';
+  document.getElementById('pauseIcon').style.display = 'block';
+  timerInterval = setInterval(tick, 1000);
+}
+
+function pauseTimer() {
+  State.timer.isRunning = false;
+  document.getElementById('playIcon').style.display = 'block';
+  document.getElementById('pauseIcon').style.display = 'none';
+  clearInterval(timerInterval);
+  timerInterval = null;
+}
+
+function resetTimer() {
+  pauseTimer();
+  initTimer();
+}
+
+function skipTimer() {
+  hideBreakNotification();
+  tick(true);
+  // tick(true) may have paused timer (focus→break), so resume if needed
+  if (!State.timer.isRunning) startTimer();
+}
+
+function tick(force) {
+  if (!force) State.timer.timeLeft--;
+  
+  if (State.timer.timeLeft <= 0 || force) {
+    if (!State.timer.isBreak) {
+      // Focus ended
+      State.data.todayFocus += MODES[State.timer.mode].focus || State.settings.focusMin;
+      State.data.todayRounds++;
+      State.data.totalRounds = (State.data.totalRounds || 0) + 1;
+      State.data.timeline.push({ time: new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}), type:'focus', duration: MODES[State.timer.mode].focus || State.settings.focusMin });
+      // Start break
+      State.timer.isBreak = true;
+      State.timer.timeLeft = (State.settings.breakMin || MODES[State.timer.mode].break) * 60;
+      // Pause timer until user accepts break
+      pauseTimer();
+      // Black tech: particle celebration
+      if (TechState.particleActive) createParticles();
+      // Black tech: plant a tree in garden
+      plantTree();
+      // Black tech: lock screen (replaces normal notification)
+      if (!showLockScreen()) {
+        showBreakNotification();
+      }
+      if (State.settings.sound) playBeep();
+    } else {
+      // Break ended
+      hideBreakNotification();
+      State.data.todayBreaks++;
+      State.data.timeline.push({ time: new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}), type:'break', duration: State.settings.breakMin });
+      State.timer.isBreak = false;
+      State.timer.currentRound++;
+      State.timer.timeLeft = (State.settings.focusMin || MODES[State.timer.mode].focus) * 60;
+      showToast('休息结束，继续加油！');
+      if (State.settings.sound) playBeep();
+    }
+    saveData();
+    updateAllViews();
+  }
+  
+  updateTimerDisplay();
+  updateRing();
+  updateNavTimer();
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(State.timer.timeLeft / 60);
+  const s = State.timer.timeLeft % 60;
+  document.getElementById('timerDisplay').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  document.getElementById('timerLabel').textContent = State.timer.isBreak ? '休息中' : '专注编码';
+  document.getElementById('timerSession').textContent = `第 ${State.timer.currentRound} 轮 · 今日完成 ${State.data.todayRounds} 次`;
+  
+  const ring = document.getElementById('ringProgress');
+  if (State.timer.isBreak) ring.classList.add('break-mode');
+  else ring.classList.remove('break-mode');
+}
+
+function updateRing() {
+  const total = (State.timer.isBreak ? State.settings.breakMin : (MODES[State.timer.mode].focus || State.settings.focusMin)) * 60;
+  const progress = State.timer.timeLeft / total;
+  const offset = RING_CIRCUMFERENCE * (1 - progress);
+  document.getElementById('ringProgress').style.strokeDashoffset = offset;
+}
+
+function updateNavTimer() {
+  const m = Math.floor(State.timer.timeLeft / 60);
+  const s = State.timer.timeLeft % 60;
+  document.getElementById('navTimer').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function setMode(mode) {
+  State.timer.mode = mode;
+  document.querySelectorAll('.timer-mode-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === mode));
+  pauseTimer();
+  initTimer();
+  updateNavTimer();
+}
+
+function hideBreakNotification() {
+  const n = document.getElementById('breakNotification');
+  if (!n) return;
+  n.classList.remove('show');
+  n.style.display = 'none';
+  isBreakNotificationActive = false;
+  if (breakNotificationTimeout) {
+    clearTimeout(breakNotificationTimeout);
+    breakNotificationTimeout = null;
+  }
+}
+
+function showBreakNotification() {
+  hideBreakNotification();
+  const n = document.getElementById('breakNotification');
+  if (!n) return;
+  const titleEl = document.getElementById('breakTitle');
+  const descEl = document.getElementById('breakDesc');
+  if (titleEl) titleEl.textContent = '休息时间到！';
+  if (descEl) {
+    const suggestions = ['站起来走动一下', '喝杯水补充水分', '远眺窗外放松眼睛', '做几个拉伸动作'];
+    descEl.textContent = suggestions[Math.floor(Math.random()*suggestions.length)];
+  }
+  n.style.display = 'flex';
+  // Force reflow before adding 'show' class for transition
+  void n.offsetWidth;
+  n.classList.add('show');
+  isBreakNotificationActive = true;
+  breakNotificationTimeout = setTimeout(() => hideBreakNotification(), 15000);
+}
+
+function acceptBreak() {
+  hideBreakNotification();
+  startTimer();
+  showToast('开始休息，放松一下！');
+}
+
+function skipBreak() {
+  hideBreakNotification();
+  if (State.timer.isBreak) {
+    tick(true);
+    startTimer();
+  }
+}
+
+function playBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.frequency.value = 800; osc.type = 'sine';
+    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+    osc.start(); osc.stop(ctx.currentTime + 0.5);
+  } catch(e) {}
+}
+
+// ========== DASHBOARD ==========
+function updateDashboard() {
+  const h = Math.floor(State.data.todayFocus / 60);
+  const m = State.data.todayFocus % 60;
+  document.getElementById('dashCodingTime').textContent = `${h}h ${m}m`;
+  document.getElementById('dashCodingChange').textContent = State.data.todayFocus > 0 ? `已专注 ${State.data.todayRounds} 轮` : '开始你的第一次专注';
+  document.getElementById('dashBreakCount').textContent = State.data.todayBreaks;
+  
+  // Fatigue
+  const fatigue = calculateFatigue();
+  const fatigueMap = { low:'低', mid:'中', high:'高' };
+  document.getElementById('dashFatigue').textContent = fatigueMap[fatigue.level];
+  document.getElementById('dashFatigueDesc').textContent = fatigue.desc;
+  
+  // Streak
+  document.getElementById('dashStreak').textContent = State.data.streak || 0;
+  
+  // Timer info
+  document.getElementById('todayFocus').textContent = `${h}h ${m}m`;
+  document.getElementById('todayRounds').textContent = State.data.todayRounds;
+  document.getElementById('todayBreaks').textContent = State.data.todayBreaks;
+  
+  // Week chart
+  renderWeekChart();
+  
+  // Water
+  renderWater();
+  
+  // Health score
+  renderHealthScore();
+  
+  // Timeline
+  renderTimeline();
+}
+
+function calculateFatigue() {
+  const focusMin = State.data.todayFocus;
+  const breaks = State.data.todayBreaks;
+  const ratio = breaks > 0 ? focusMin / breaks : focusMin;
+  
+  if (focusMin === 0) return { level:'low', desc:'尚未开始编码' };
+  if (ratio > 60 || focusMin > 240) return { level:'high', desc:'疲劳积累，建议立即休息' };
+  if (ratio > 40 || focusMin > 120) return { level:'mid', desc:'注意休息节奏' };
+  return { level:'low', desc:'状态良好，继续保持' };
+}
+
+function renderWeekChart() {
+  const container = document.getElementById('weekChart');
+  const days = ['周一','周二','周三','周四','周五','周六','周日'];
+  const today = new Date().getDay();
+  const todayIdx = today === 0 ? 6 : today - 1;
+  
+  let weekData = [...(State.data.weekData || [])];
+  while (weekData.length < 7) weekData.unshift({ focus:0, breaks:0 });
+  
+  // Replace today's data
+  weekData[weekData.length - 1] = { focus: State.data.todayFocus, breaks: State.data.todayBreaks };
+  
+  const maxFocus = Math.max(...weekData.map(d => d.focus), 60);
+  
+  container.innerHTML = weekData.map((d, i) => {
+    const h = (d.focus / maxFocus) * 100;
+    const isToday = i === weekData.length - 1;
+    return `
+      <div class="week-bar-col">
+        <span class="week-bar-value">${d.focus}m</span>
+        <div class="week-bar work" style="height:${Math.max(h, 2)}%"></div>
+        <span class="week-bar-label" style="${isToday?'color:var(--accent-green);font-weight:700':''}">${days[i]}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderWater() {
+  const container = document.getElementById('waterCups');
+  const count = State.data.waterCount || 0;
+  let html = '';
+  for (let i = 0; i < 8; i++) {
+    html += `<div class="water-cup ${i < count ? 'filled' : ''}" onclick="setWater(${i+1})"></div>`;
+  }
+  container.innerHTML = html;
+  document.getElementById('waterCount').textContent = count;
+}
+
+function setWater(n) {
+  State.data.waterCount = n;
+  saveData();
+  renderWater();
+  renderHealthScore();
+  if (n === 8) showToast('今日饮水达标！保持下去！');
+}
+
+function renderHealthScore() {
+  let score = 0;
+  // Focus score (max 40)
+  if (State.data.todayFocus >= 120) score += 40;
+  else if (State.data.todayFocus >= 60) score += 30;
+  else if (State.data.todayFocus >= 25) score += 20;
+  else if (State.data.todayFocus > 0) score += 10;
+  
+  // Break regularity (max 25)
+  if (State.data.todayBreaks >= 4) score += 25;
+  else if (State.data.todayBreaks >= 2) score += 15;
+  else if (State.data.todayBreaks >= 1) score += 8;
+  
+  // Water intake (max 20)
+  score += Math.min(State.data.waterCount / 8 * 20, 20);
+  
+  // Streak (max 15)
+  score += Math.min((State.data.streak || 0) * 3, 15);
+  
+  score = Math.round(score);
+  const ring = document.getElementById('scoreRing');
+  const circumference = 2 * Math.PI * 42;
+  ring.style.strokeDashoffset = circumference * (1 - score / 100);
+  document.getElementById('scoreText').textContent = score;
+  
+  let level, advice;
+  if (score >= 80) { level = '优秀'; advice = '保持节奏，你是健康编码的榜样！'; }
+  else if (score >= 60) { level = '良好'; advice = '状态不错，注意补充水分'; }
+  else if (score >= 40) { level = '一般'; advice = '建议增加休息频率'; }
+  else { level = '需改善'; advice = '多休息，多喝水，照顾好自己'; }
+  
+  document.getElementById('scoreLevel').textContent = level;
+  document.getElementById('scoreAdvice').textContent = advice;
+}
+
+function renderTimeline() {
+  const container = document.getElementById('timeline');
+  const items = State.data.timeline || [];
+  if (items.length === 0) {
+    container.innerHTML = '<div style="color:var(--text-muted);text-align:center;padding:20px 0">暂无记录，开始你的第一次专注吧</div>';
+    return;
+  }
+  container.innerHTML = items.slice(-10).reverse().map(item => {
+    const isFocus = item.type === 'focus';
+    const color = isFocus ? 'var(--accent-green)' : 'var(--accent-cyan)';
+    const icon = isFocus ? '●' : '○';
+    return `<div style="display:flex;align-items:center;gap:8px"><span style="color:${color};font-size:16px">${icon}</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-muted)">${item.time}</span><span>${isFocus ? `专注 ${item.duration} 分钟` : `休息 ${item.duration} 分钟`}</span></div>`;
+  }).join('');
+}
+
+// ========== RELAX ==========
+const RELAX_PROGRAMS = {
+  eye: {
+    title: '眼部放松操',
+    steps: [
+      { text: '请保持坐姿端正，放松肩膀，准备开始', duration: 5 },
+      { text: '看向 6 米以外的远处，保持 20 秒', duration: 20 },
+      { text: '眼球向上看，保持 3 秒', duration: 3 },
+      { text: '眼球向下看，保持 3 秒', duration: 3 },
+      { text: '眼球向左看，保持 3 秒', duration: 3 },
+      { text: '眼球向右看，保持 3 秒', duration: 3 },
+      { text: '快速眨眼 10 次', duration: 10 },
+      { text: '双手搓热，轻捂双眼，感受温暖', duration: 15 }
+    ]
+  },
+  neck: {
+    title: '颈椎拉伸',
+    steps: [
+      { text: '坐直身体，双肩放松下沉', duration: 5 },
+      { text: '头部缓慢前倾，下巴贴近胸口，保持 10 秒', duration: 10 },
+      { text: '头部缓慢后仰，看向天花板，保持 10 秒', duration: 10 },
+      { text: '头部向左倾斜，左耳贴近左肩，保持 10 秒', duration: 10 },
+      { text: '头部向右倾斜，右耳贴近右肩，保持 10 秒', duration: 10 },
+      { text: '头部缓慢向左旋转，保持 10 秒', duration: 10 },
+      { text: '头部缓慢向右旋转，保持 10 秒', duration: 10 },
+      { text: '双肩上提至耳朵，保持 5 秒后放松，重复 3 次', duration: 15 }
+    ]
+  },
+  breath: {
+    title: '正念呼吸',
+    steps: [
+      { text: '找一个舒适的姿势，闭上眼睛', duration: 5 },
+      { text: '用鼻子缓慢吸气 4 秒，感受空气充满肺部', duration: 4 },
+      { text: '屏住呼吸 7 秒，保持专注', duration: 7 },
+      { text: '用嘴缓慢呼气 8 秒，感受身体放松', duration: 8 },
+      { text: '再次吸气 4 秒', duration: 4 },
+      { text: '屏住呼吸 7 秒', duration: 7 },
+      { text: '缓慢呼气 8 秒', duration: 8 },
+      { text: '慢慢睁开眼睛，感受焕然一新', duration: 5 }
+    ]
+  },
+  shoulder: {
+    title: '肩背活动',
+    steps: [
+      { text: '坐直身体，双脚平放地面', duration: 5 },
+      { text: '双肩向前环绕 5 圈', duration: 10 },
+      { text: '双肩向后环绕 5 圈', duration: 10 },
+      { text: '双手交叉前伸，弓背拉伸，保持 10 秒', duration: 10 },
+      { text: '双手在身后交叉，挺胸拉伸，保持 10 秒', duration: 10 },
+      { text: '右手越过头顶摸左耳，拉伸右侧，保持 10 秒', duration: 10 },
+      { text: '左手越过头顶摸右耳，拉伸左侧，保持 10 秒', duration: 10 }
+    ]
+  },
+  hand: {
+    title: '手部放松操',
+    steps: [
+      { text: '伸出双手，十指张开到最大，保持 5 秒', duration: 5 },
+      { text: '缓慢握拳，拇指在外，保持 5 秒', duration: 5 },
+      { text: '再次张开十指，感受手指拉伸，保持 5 秒', duration: 5 },
+      { text: '逐个手指与拇指相触：食指、中指、无名指、小指', duration: 10 },
+      { text: '双手手腕向下弯曲，感受手背拉伸，保持 10 秒', duration: 10 },
+      { text: '双手手腕向上弯曲，感受掌心拉伸，保持 10 秒', duration: 10 },
+      { text: '双手合十于胸前，缓慢下压至手腕有拉伸感，保持 10 秒', duration: 10 },
+      { text: '甩动双手放松，像甩掉水珠一样，持续 15 秒', duration: 15 }
+    ]
+  },
+  waist: {
+    title: '腰部拉伸',
+    steps: [
+      { text: '坐直身体，双脚平放地面，双手放在膝盖上', duration: 5 },
+      { text: '双手上举过头顶，十指交叉，掌心朝上，向上伸展，保持 10 秒', duration: 10 },
+      { text: '保持双臂上举，身体向左侧弯，感受右侧腰部拉伸，保持 10 秒', duration: 10 },
+      { text: '回到中间，身体向右侧弯，感受左侧腰部拉伸，保持 10 秒', duration: 10 },
+      { text: '双手放下，身体缓慢前倾，双手触碰脚尖，保持 15 秒', duration: 15 },
+      { text: '缓慢回正，双手叉腰，上半身向左缓慢旋转，保持 10 秒', duration: 10 },
+      { text: '上半身向右缓慢旋转，保持 10 秒', duration: 10 },
+      { text: '站立起来，双手叉腰，腰部顺时针画圈 5 次', duration: 15 },
+      { text: '腰部逆时针画圈 5 次，然后缓慢坐下', duration: 15 }
+    ]
+  }
+};
+
+let relaxState = { program:null, step:0, timer:null, timeLeft:0 };
+
+function startRelax(type) {
+  relaxState.program = RELAX_PROGRAMS[type];
+  relaxState.step = 0;
+  document.getElementById('relaxModal').classList.add('show');
+  document.getElementById('relaxTitle').textContent = relaxState.program.title;
+  showRelaxStep();
+}
+
+function showRelaxStep() {
+  const step = relaxState.program.steps[relaxState.step];
+  document.getElementById('relaxStepNum').textContent = `步骤 ${relaxState.step + 1} / ${relaxState.program.steps.length}`;
+  document.getElementById('relaxStepText').textContent = step.text;
+  relaxState.timeLeft = step.duration;
+  updateRelaxVisual();
+  updateRelaxTimer();
+  
+  if (relaxState.timer) clearInterval(relaxState.timer);
+  relaxState.timer = setInterval(() => {
+    relaxState.timeLeft--;
+    updateRelaxTimer();
+    if (relaxState.timeLeft <= 0) {
+      clearInterval(relaxState.timer);
+      if (relaxState.step < relaxState.program.steps.length - 1) {
+        relaxNext();
+      } else {
+        closeRelax();
+        showToast('放松完成，精力已恢复！');
+        State.data.todayBreaks++;
+        saveData();
+        updateAllViews();
+      }
+    }
+  }, 1000);
+}
+
+function updateRelaxVisual() {
+  const visual = document.getElementById('relaxVisual');
+  const type = relaxState.program.title;
+  
+  if (type === '正念呼吸') {
+    visual.innerHTML = `
+      <div class="breathing-circle animate" id="breathCircle">
+        <div class="circle-outer"></div>
+        <div class="circle-inner"></div>
+        <div class="breathing-text" id="breathText">呼吸</div>
+      </div>
+    `;
+    const step = relaxState.program.steps[relaxState.step];
+    const breathText = step.text.includes('吸气') ? '吸气' : step.text.includes('呼气') ? '呼气' : step.text.includes('屏') ? '屏息' : '放松';
+    setTimeout(() => {
+      const el = document.getElementById('breathText');
+      if (el) el.textContent = breathText;
+    }, 100);
+  } else if (type === '眼部放松操') {
+    const step = relaxState.program.steps[relaxState.step];
+    let transform = 'translate(-50%, -50%)';
+    if (step.text.includes('上')) transform = 'translate(-50%, -120%)';
+    else if (step.text.includes('下')) transform = 'translate(-50%, 20%)';
+    else if (step.text.includes('左')) transform = 'translate(-120%, -50%)';
+    else if (step.text.includes('右')) transform = 'translate(20%, -50%)';
+    visual.innerHTML = `
+      <div class="eye-exercise">
+        <div class="eye-ball" style="transform:${transform};transition:transform 1.5s ease-in-out">
+          <div class="pupil"></div>
+        </div>
+      </div>
+    `;
+  } else {
+    visual.innerHTML = `
+      <div style="width:200px;height:120px;margin:30px auto;display:flex;align-items:center;justify-content:center">
+        <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="var(--accent-purple)" stroke-width="1.5" opacity="0.5">
+          <circle cx="12" cy="5" r="3"/>
+          <path d="M12 8v8m-4 0h8"/>
+          <path d="M8 16l-2 4m8-4l2 4"/>
+        </svg>
+      </div>
+    `;
+  }
+}
+
+function updateRelaxTimer() {
+  const m = Math.floor(relaxState.timeLeft / 60);
+  const s = relaxState.timeLeft % 60;
+  document.getElementById('relaxTimer').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function relaxNext() {
+  if (relaxState.step < relaxState.program.steps.length - 1) {
+    relaxState.step++;
+    showRelaxStep();
+  } else {
+    closeRelax();
+  }
+}
+
+function relaxPrev() {
+  if (relaxState.step > 0) {
+    relaxState.step--;
+    showRelaxStep();
+  }
+}
+
+function closeRelax() {
+  document.getElementById('relaxModal').classList.remove('show');
+  if (relaxState.timer) { clearInterval(relaxState.timer); relaxState.timer = null; }
+}
+
+// ========== AI SUGGESTIONS ==========
+function updateAI() {
+  const suggestions = [];
+  const hour = new Date().getHours();
+  const focus = State.data.todayFocus;
+  const breaks = State.data.todayBreaks;
+  const water = State.data.waterCount;
+  
+  // Time-based
+  if (hour >= 14 && hour < 16 && focus > 120) {
+    suggestions.push({ icon:'☕', title:'午后疲劳期', desc:'你已连续编码超过 2 小时，建议做 5 分钟眼部放松', action:'眼部放松', view:'relax' });
+  }
+  if (hour >= 22) {
+    suggestions.push({ icon:'🌙', title:'夜深了', desc:'当前时间已晚，建议结束编码，保证充足睡眠', action:'查看建议', view:null });
+  }
+  if (hour >= 10 && hour < 12 && focus === 0) {
+    suggestions.push({ icon:'🚀', title:'黄金时段', desc:'上午是大脑最活跃的时段，建议开始你的第一次专注', action:'开始专注', view:'timer' });
+  }
+  
+  // Break regularity
+  if (focus > 90 && breaks < 2) {
+    suggestions.push({ icon:'⏰', title:'休息不足', desc:`已编码 ${focus} 分钟但仅休息 ${breaks} 次，疲劳正在积累`, action:'立即休息', view:'relax' });
+  }
+  
+  // Water
+  if (water < 4 && focus > 60) {
+    suggestions.push({ icon:'💧', title:'饮水不足', desc:`今日仅饮水 ${water} 杯，脱水会影响思维敏捷度`, action:'记录饮水', view:'dashboard' });
+  }
+  
+  // Fatigue
+  const fatigue = calculateFatigue();
+  if (fatigue.level === 'high') {
+    suggestions.push({ icon:'⚠️', title:'疲劳预警', desc:'你的疲劳指数偏高，强烈建议立即休息并活动身体', action:'放松教程', view:'relax' });
+  }
+  
+  // Positive
+  if (focus > 0 && breaks >= 3 && water >= 6) {
+    suggestions.push({ icon:'✨', title:'状态出色', desc:'你的休息节奏和饮水量都很理想，继续保持！', action:'查看看板', view:'dashboard' });
+  }
+  
+  // Default
+  if (suggestions.length === 0) {
+    suggestions.push({ icon:'💡', title:'开始你的编码之旅', desc:'完成第一次专注后，AI 将为你提供个性化建议', action:'开始专注', view:'timer' });
+  }
+  
+  const container = document.getElementById('aiSuggestions');
+  container.innerHTML = suggestions.map(s => `
+    <div class="ai-suggestion">
+      <div class="sug-icon"><span style="font-size:20px">${s.icon}</span></div>
+      <div class="sug-content">
+        <h4>${s.title}</h4>
+        <p>${s.desc}</p>
+      </div>
+      ${s.view ? `<button class="sug-action" onclick="switchView('${s.view}')">${s.action}</button>` : ''}
+    </div>
+  `).join('');
+  
+  // Analysis
+  document.getElementById('aiAvgFocus').textContent = focus > 0 ? `${Math.round(focus / Math.max(State.data.todayRounds, 1))} 分钟` : '--';
+  document.getElementById('aiAvgFocus').className = 'value ' + (focus > 0 ? 'good' : '');
+  
+  const bestTime = hour < 12 ? '上午' : hour < 14 ? '中午' : hour < 18 ? '下午' : '晚间';
+  document.getElementById('aiBestTime').textContent = focus > 0 ? bestTime : '--';
+  document.getElementById('aiBestTime').className = 'value ' + (focus > 0 ? 'good' : '');
+  
+  const regularity = breaks >= 3 ? '规律' : breaks >= 1 ? '一般' : '不规律';
+  document.getElementById('aiBreakRegularity').textContent = focus > 0 ? regularity : '--';
+  document.getElementById('aiBreakRegularity').className = 'value ' + (breaks >= 3 ? 'good' : breaks >= 1 ? 'warn' : 'bad');
+  
+  document.getElementById('aiFatigueTrend').textContent = fatigue.desc;
+  document.getElementById('aiFatigueTrend').className = 'value ' + (fatigue.level === 'low' ? 'good' : fatigue.level === 'mid' ? 'warn' : 'bad');
+  
+  const adj = focus > 180 ? '减少单次专注时长' : focus > 60 && breaks < 2 ? '增加休息频率' : focus === 0 ? '开始第一次专注' : '保持当前节奏';
+  document.getElementById('aiAdjustment').textContent = adj;
+  document.getElementById('aiAdjustment').className = 'value ' + (focus > 180 || (focus > 60 && breaks < 2) ? 'warn' : 'good');
+}
+
+// ========== NAVIGATION ==========
+function switchView(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.toggle('active', a.dataset.view === view));
+  if (view === 'dashboard') updateDashboard();
+  if (view === 'ai') updateAI();
+}
+
+// ========== UTILS ==========
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function updateAllViews() {
+  updateDashboard();
+  updateAI();
+}
+
+function clearTodayData() {
+  State.data.todayFocus = 0;
+  State.data.todayBreaks = 0;
+  State.data.todayRounds = 0;
+  State.data.waterCount = 0;
+  State.data.timeline = [];
+  saveData();
+  updateAllViews();
+  showToast('今日数据已清空');
+}
+
+function clearAllData() {
+  localStorage.removeItem('codefuel_data');
+  State.data = { todayFocus:0, todayBreaks:0, todayRounds:0, waterCount:0, timeline:[], weekData:[], streak:0, lastDate:'' };
+  updateAllViews();
+  showToast('所有数据已删除');
+}
+
+// ========== BLACK TECH FEATURES ==========
+const TechState = {
+  tiltActive: false,
+  tiltAngle: 3,
+  tiltDirection: 'left',
+  tiltInterval: null,
+  fatigueActive: false,
+  fatigueInterval: null,
+  lockActive: false,
+  particleActive: false,
+  parallaxActive: false,
+  parallaxHandler: null,
+  lockCountdown: 0,
+  lockInterval: null,
+  // New features
+  neckYogaActive: false,
+  neckYogaStep: 0,
+  neckYogaTimer: null,
+  breakSpaceActive: false,
+  breakSpaceTimer: null,
+  breakSpaceScene: 'star',
+  waterReminderActive: false,
+  waterReminderInterval: null,
+  sedentaryActive: false,
+  sedentaryInterval: null,
+  lastActivityTime: Date.now(),
+  activityHandler: null,
+  sedentaryThreshold: 30 * 60 * 1000, // 30 minutes
+  gardenActive: false,
+  gardenTrees: 0,
+  eyeCareActive: false,
+  eyeCareInterval: null,
+  // Page activity tracking (for real-time fatigue)
+  pageOpenTime: Date.now(),
+  pageActiveTime: 0,
+  pageActiveInterval: null,
+  isPageVisible: true,
+  visibilityHandler: null,
+  theme: 'dark'
+};
+
+// --- Neck Yoga Coach (innovative tilt replacement) ---
+const NECK_YOGA_STEPS = [
+  { action: '向右缓慢倾斜头部', arrow: '→', tilt: 6, duration: 5, hint: '耳朵慢慢靠近右肩，感受左侧颈部拉伸' },
+  { action: '回正', arrow: '↑', tilt: 0, duration: 3, hint: '缓慢回到中立位' },
+  { action: '向左缓慢倾斜头部', arrow: '←', tilt: -6, duration: 5, hint: '耳朵慢慢靠近左肩，感受右侧颈部拉伸' },
+  { action: '回正', arrow: '↑', tilt: 0, duration: 3, hint: '缓慢回到中立位' },
+  { action: '顺时针缓慢转动', arrow: '↻', tilt: 4, duration: 8, hint: '头部画圆，顺时针缓慢转动一圈' },
+  { action: '逆时针缓慢转动', arrow: '↺', tilt: -4, duration: 8, hint: '头部画圆，逆时针缓慢转动一圈' }
+];
+
+function startNeckYoga() {
+  TechState.neckYogaActive = true;
+  TechState.neckYogaStep = 0;
+  const overlay = document.getElementById('neckYogaOverlay');
+  overlay.classList.add('show');
+
+  // Build dots
+  const dotsContainer = document.getElementById('yogaDots');
+  dotsContainer.innerHTML = '';
+  NECK_YOGA_STEPS.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'yoga-dot' + (i === 0 ? ' current' : '');
+    dotsContainer.appendChild(dot);
+  });
+
+  runNeckYogaStep();
+}
+
+function runNeckYogaStep() {
+  if (!TechState.neckYogaActive) return;
+  const step = NECK_YOGA_STEPS[TechState.neckYogaStep];
+  if (!step) {
+    // Course complete
+    closeNeckYoga();
+    showToast('颈椎瑜伽完成！感觉好多了吧？');
+    if (TechState.particleActive) createParticles();
+    return;
+  }
+
+  document.getElementById('yogaAction').textContent = step.action;
+  document.getElementById('yogaArrow').textContent = step.arrow;
+  document.getElementById('yogaStep').textContent = `第 ${TechState.neckYogaStep + 1} / ${NECK_YOGA_STEPS.length} 组`;
+  document.getElementById('yogaHint').textContent = step.hint;
+
+  // Update dots
+  document.querySelectorAll('.yoga-dot').forEach((d, i) => {
+    d.classList.remove('done', 'current');
+    if (i < TechState.neckYogaStep) d.classList.add('done');
+    if (i === TechState.neckYogaStep) d.classList.add('current');
+  });
+
+  // Tilt the overlay content
+  const stage = document.querySelector('.yoga-stage');
+  stage.style.transform = `rotate(${step.tilt}deg)`;
+  stage.style.transition = `transform ${step.duration}s ease-in-out`;
+
+  // Progress ring
+  const progress = document.getElementById('yogaProgress');
+  progress.style.transition = `transform ${step.duration}s linear`;
+  progress.style.transform = 'rotate(360deg)';
+
+  // Countdown
+  let count = step.duration;
+  document.getElementById('yogaCount').textContent = count;
+  if (TechState.neckYogaTimer) clearInterval(TechState.neckYogaTimer);
+  TechState.neckYogaTimer = setInterval(() => {
+    count--;
+    document.getElementById('yogaCount').textContent = Math.max(0, count);
+    if (count <= 0) {
+      clearInterval(TechState.neckYogaTimer);
+      TechState.neckYogaStep++;
+      setTimeout(runNeckYogaStep, 500);
+    }
+  }, 1000);
+}
+
+function closeNeckYoga() {
+  TechState.neckYogaActive = false;
+  if (TechState.neckYogaTimer) { clearInterval(TechState.neckYogaTimer); TechState.neckYogaTimer = null; }
+  document.getElementById('neckYogaOverlay').classList.remove('show');
+  document.querySelector('.yoga-stage').style.transform = 'rotate(0deg)';
+  document.getElementById('yogaProgress').style.transform = 'rotate(0deg)';
+}
+
+// --- Immersive Break Space ---
+function startBreakSpace() {
+  TechState.breakSpaceActive = true;
+  const bs = document.getElementById('breakSpace');
+  bs.classList.add('show', 'animate');
+  generateStars();
+  startBreakSpaceCountdown(State.settings.breakMin * 60 || 300);
+  // Cycle breathing text
+  const texts = ['深呼吸', '吸气', '屏息', '呼气'];
+  let idx = 0;
+  document.getElementById('bsText').textContent = texts[0];
+  TechState.breakSpaceTimer = setInterval(() => {
+    idx = (idx + 1) % texts.length;
+    document.getElementById('bsText').textContent = texts[idx];
+  }, 2000);
+}
+
+function generateStars() {
+  const sf = document.getElementById('starfield');
+  sf.innerHTML = '';
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 100 + '%';
+    s.style.animationDelay = Math.random() * 3 + 's';
+    s.style.width = (1 + Math.random() * 2) + 'px';
+    s.style.height = s.style.width;
+    sf.appendChild(s);
+  }
+}
+
+function startBreakSpaceCountdown(seconds) {
+  let remaining = seconds;
+  const update = () => {
+    if (!TechState.breakSpaceActive) return;
+    const m = Math.floor(remaining / 60);
+    const s = remaining % 60;
+    document.getElementById('bsCountdown').textContent = `${m}:${s.toString().padStart(2, '0')}`;
+    remaining--;
+    if (remaining < 0) {
+      closeBreakSpace();
+      showToast('休息结束，精力充沛！');
+    }
+  };
+  update();
+  if (TechState.breakSpaceCountdown) clearInterval(TechState.breakSpaceCountdown);
+  TechState.breakSpaceCountdown = setInterval(update, 1000);
+}
+
+function switchBreakScene(scene) {
+  TechState.breakSpaceScene = scene;
+  document.querySelectorAll('.bs-scene-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  const labels = { star: '星空场景', aurora: '极光场景', ocean: '深海场景' };
+  document.getElementById('bsSceneLabel').textContent = labels[scene];
+  const n1 = document.getElementById('nebula1');
+  const n2 = document.getElementById('nebula2');
+  if (scene === 'aurora') {
+    n1.style.background = 'var(--accent-green)';
+    n2.style.background = 'var(--accent-cyan)';
+    document.getElementById('starfield').style.opacity = '0.3';
+  } else if (scene === 'ocean') {
+    n1.style.background = '#0066cc';
+    n2.style.background = '#00d4ff';
+    document.getElementById('starfield').style.opacity = '0.5';
+  } else {
+    n1.style.background = 'var(--accent-green)';
+    n2.style.background = 'var(--accent-purple)';
+    document.getElementById('starfield').style.opacity = '1';
+  }
+}
+
+function closeBreakSpace() {
+  TechState.breakSpaceActive = false;
+  const bs = document.getElementById('breakSpace');
+  bs.classList.remove('show', 'animate');
+  if (TechState.breakSpaceTimer) { clearInterval(TechState.breakSpaceTimer); TechState.breakSpaceTimer = null; }
+  if (TechState.breakSpaceCountdown) { clearInterval(TechState.breakSpaceCountdown); TechState.breakSpaceCountdown = null; }
+}
+
+// --- Smart Water Drop Reminder ---
+function toggleWaterReminder() {
+  const card = document.getElementById('techWaterDrop');
+  if (TechState.waterReminderActive) {
+    if (TechState.waterReminderInterval) { clearInterval(TechState.waterReminderInterval); TechState.waterReminderInterval = null; }
+    TechState.waterReminderActive = false;
+    card.classList.remove('active');
+    card.querySelector('.tech-toggle span:last-child').textContent = '点击开启';
+    document.getElementById('waterBanner').classList.remove('show');
+    showToast('水滴提醒已关闭');
+  } else {
+    TechState.waterReminderActive = true;
+    card.classList.add('active');
+    card.querySelector('.tech-toggle span:last-child').textContent = '已开启 · 每45分钟';
+    showToast('水滴提醒已开启！记得多喝水');
+    // First reminder after 45 min, but also trigger a demo
+    setTimeout(() => { if (TechState.waterReminderActive) triggerWaterReminder(); }, 5000);
+    TechState.waterReminderInterval = setInterval(() => {
+      if (TechState.waterReminderActive) triggerWaterReminder();
+    }, 45 * 60 * 1000);
+  }
+}
+
+function triggerWaterReminder() {
+  // Create falling water drops
+  const container = document.getElementById('waterDropContainer');
+  for (let i = 0; i < 5; i++) {
+    setTimeout(() => {
+      const drop = document.createElement('div');
+      drop.className = 'water-drop';
+      drop.style.left = (20 + Math.random() * 60) + '%';
+      drop.innerHTML = '<svg viewBox="0 0 24 32"><path d="M12 0C12 0 4 12 4 20a8 8 0 0016 0c0-8-8-20-8-20z" fill="rgba(0,212,255,0.6)" stroke="#00d4ff" stroke-width="1.5"/></svg>';
+      container.appendChild(drop);
+      drop.animate([
+        { top: '-40px', opacity: 1 },
+        { top: '100vh', opacity: 0.3 }
+      ], { duration: 2000 + Math.random() * 1000, easing: 'cubic-bezier(0.4,0,0.6,1)', fill: 'forwards' });
+      setTimeout(() => drop.remove(), 3000);
+    }, i * 300);
+  }
+  // Show banner
+  document.getElementById('wbMinutes').textContent = State.data.todayFocus || 45;
+  document.getElementById('waterBanner').classList.add('show');
+  if (State.settings.sound) playBeep();
+}
+
+function confirmWater() {
+  document.getElementById('waterBanner').classList.remove('show');
+  // Create ripple effect
+  const container = document.getElementById('waterDropContainer');
+  const ripple = document.createElement('div');
+  ripple.className = 'water-ripple';
+  ripple.style.left = '50%';
+  ripple.style.top = '50%';
+  ripple.style.transform = 'translate(-50%,-50%)';
+  container.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 1500);
+  State.data.waterCount = Math.min(8, State.data.waterCount + 1);
+  renderWater();
+  saveData();
+  showToast('喝水完成！保持水分摄入');
+}
+
+// --- Sedentary Pulse Alert ---
+function toggleSedentaryAlert() {
+  const card = document.getElementById('techSedentary');
+  if (TechState.sedentaryActive) {
+    if (TechState.sedentaryInterval) { clearInterval(TechState.sedentaryInterval); TechState.sedentaryInterval = null; }
+    if (TechState.activityHandler) {
+      document.removeEventListener('mousemove', TechState.activityHandler);
+      document.removeEventListener('keydown', TechState.activityHandler);
+      TechState.activityHandler = null;
+    }
+    TechState.sedentaryActive = false;
+    card.classList.remove('active');
+    card.querySelector('.tech-toggle span:last-child').textContent = '点击开启';
+    document.getElementById('sedentaryPulse').classList.remove('show');
+    document.getElementById('sedentaryBanner').classList.remove('show');
+    showToast('久坐检测已关闭');
+  } else {
+    TechState.sedentaryActive = true;
+    TechState.lastActivityTime = Date.now();
+    card.classList.add('active');
+    card.querySelector('.tech-toggle span:last-child').textContent = '已开启 · 30分钟触发';
+    // Track activity
+    TechState.activityHandler = () => {
+      TechState.lastActivityTime = Date.now();
+      document.getElementById('sedentaryPulse').classList.remove('show');
+      document.getElementById('sedentaryBanner').classList.remove('show');
+    };
+    document.addEventListener('mousemove', TechState.activityHandler);
+    document.addEventListener('keydown', TechState.activityHandler);
+    // Check every 30 seconds
+    TechState.sedentaryInterval = setInterval(() => {
+      if (!TechState.sedentaryActive) return;
+      const idle = Date.now() - TechState.lastActivityTime;
+      if (idle >= TechState.sedentaryThreshold) {
+        const minutes = Math.floor(idle / 60000);
+        document.getElementById('sbTime').textContent = minutes;
+        document.getElementById('sedentaryPulse').classList.add('show');
+        document.getElementById('sedentaryBanner').classList.add('show');
+      }
+    }, 30000);
+    showToast('久坐检测已开启！30分钟无活动将提醒');
+  }
+}
+
+function dismissSedentary() {
+  document.getElementById('sedentaryPulse').classList.remove('show');
+  document.getElementById('sedentaryBanner').classList.remove('show');
+  TechState.lastActivityTime = Date.now();
+  showToast('活动一下，身体更健康！');
+}
+
+// --- Pomodoro Garden ---
+function toggleGarden() {
+  const card = document.getElementById('techGarden');
+  if (TechState.gardenActive) {
+    TechState.gardenActive = false;
+    card.classList.remove('active');
+    card.querySelector('.tech-toggle span:last-child').textContent = '点击开启';
+    showToast('番茄花园已关闭');
+  } else {
+    TechState.gardenActive = true;
+    TechState.gardenTrees = State.data.todayRounds || 0;
+    card.classList.add('active');
+    card.querySelector('.tech-toggle span:last-child').textContent = `已开启 · ${TechState.gardenTrees} 棵树`;
+    showToast('番茄花园已开启！专注种树');
+    renderGarden();
+  }
+}
+
+function plantTree() {
+  if (!TechState.gardenActive) return;
+  TechState.gardenTrees++;
+  const card = document.getElementById('techGarden');
+  if (card) card.querySelector('.tech-toggle span:last-child').textContent = `已开启 · ${TechState.gardenTrees} 棵树`;
+  renderGarden();
+  if (TechState.gardenTrees >= 10) {
+    showToast('森林成就解锁！你已种下 10 棵树！');
+  } else if (TechState.gardenTrees % 3 === 0) {
+    showToast(`连续 ${TechState.gardenTrees} 轮专注，花园开花了！`);
+  }
+}
+
+function renderGarden() {
+  let container = document.getElementById('gardenContainer');
+  if (!container) {
+    // Add to dashboard
+    const dash = document.getElementById('view-dashboard');
+    container = document.createElement('div');
+    container.id = 'gardenContainer';
+    container.className = 'garden-container';
+    dash.appendChild(container);
+  }
+  const trees = TechState.gardenTrees;
+  const flowers = Math.floor(trees / 3);
+  const empty = Math.max(0, 20 - trees);
+
+  let html = `<div class="garden-header">
+    <h4><span style="color:var(--accent-green)">🌳</span> 我的专注花园</h4>
+    <div class="garden-stats">${trees} 棵树 · ${flowers} 朵花 · ${trees >= 10 ? '森林成就已解锁' : '再种 ' + (10 - trees) + ' 棵解锁森林'}</div>
+  </div><div class="garden-grid">`;
+
+  for (let i = 0; i < trees; i++) {
+    const isFlower = (i + 1) % 3 === 0;
+    html += `<div class="garden-cell ${isFlower ? 'flower' : 'tree'}">${isFlower ? '🌸' : '🌱'}</div>`;
+  }
+  for (let i = 0; i < empty; i++) {
+    html += `<div class="garden-cell"></div>`;
+  }
+  html += `</div><div class="garden-legend">
+    <span><span style="color:var(--accent-green)">🌱</span> 专注一轮</span>
+    <span><span style="color:var(--accent-purple)">🌸</span> 连续三轮开花</span>
+    <span><span style="color:var(--accent-orange)">🌳</span> 10棵解锁森林</span>
+  </div>`;
+  container.innerHTML = html;
+}
+
+// --- Eye Care Color Temperature ---
+function toggleEyeCare() {
+  const card = document.getElementById('techEyeCare');
+  if (TechState.eyeCareActive) {
+    if (TechState.eyeCareInterval) { clearInterval(TechState.eyeCareInterval); TechState.eyeCareInterval = null; }
+    TechState.eyeCareActive = false;
+    card.classList.remove('active');
+    card.querySelector('.tech-toggle span:last-child').textContent = '点击开启';
+    document.getElementById('eyeCareOverlay').classList.remove('night', 'late-night');
+    showToast('护眼色温已关闭');
+  } else {
+    TechState.eyeCareActive = true;
+    card.classList.add('active');
+    card.querySelector('.tech-toggle span:last-child').textContent = '已开启 · 自动调节';
+    updateEyeCare();
+    TechState.eyeCareInterval = setInterval(updateEyeCare, 60000);
+    showToast('护眼色温已开启！夜间自动暖色');
+  }
+}
+
+function updateEyeCare() {
+  const overlay = document.getElementById('eyeCareOverlay');
+  const hour = new Date().getHours();
+  overlay.classList.remove('night', 'late-night');
+  if (hour >= 22 || hour < 6) {
+    overlay.classList.add('late-night');
+    document.getElementById('ecLabel').textContent = '深夜护眼 · 深暖色';
+  } else if (hour >= 18) {
+    overlay.classList.add('night');
+    document.getElementById('ecLabel').textContent = '夜间护眼 · 暖色';
+  } else {
+    document.getElementById('ecLabel').textContent = '日间模式 · 正常色温';
+  }
+}
+
+// --- Page Tilt (legacy) ---
+function togglePageTilt() {
+  const card = document.getElementById('techTilt');
+  if (TechState.tiltActive) {
+    document.body.classList.remove('tilt-left', 'tilt-right');
+    document.body.style.transform = '';
+    const tc = document.getElementById('tiltControl');
+    if (tc) tc.classList.remove('show');
+    if (TechState.tiltInterval) { clearInterval(TechState.tiltInterval); TechState.tiltInterval = null; }
+    TechState.tiltActive = false;
+    if (card) { card.classList.remove('active'); card.querySelector('.tech-toggle span:last-child').textContent = '点击开启'; }
+    showToast('网页倾斜已关闭');
+  } else {
+    applyTilt();
+    const tc = document.getElementById('tiltControl');
+    if (tc) tc.classList.add('show');
+    TechState.tiltActive = true;
+    if (card) { card.classList.add('active'); card.querySelector('.tech-toggle span:last-child').textContent = '已开启 · 自动切换'; }
+    showToast('网页倾斜已开启！歪头放松颈椎吧');
+    // Auto switch direction every 30s
+    TechState.tiltInterval = setInterval(() => {
+      TechState.tiltDirection = TechState.tiltDirection === 'left' ? 'right' : 'left';
+      applyTilt();
+      showToast(TechState.tiltDirection === 'left' ? '↗ 换个方向，放松另一侧' : '↘ 换个方向，放松另一侧');
+    }, 30000);
+  }
+}
+
+function applyTilt() {
+  document.body.classList.remove('tilt-left', 'tilt-right');
+  const cls = TechState.tiltDirection === 'left' ? 'tilt-left' : 'tilt-right';
+  // Apply dynamic angle via CSS variable
+  document.body.style.setProperty('--tilt-deg', (TechState.tiltDirection === 'left' ? -1 : 1) * TechState.tiltAngle + 'deg');
+  document.body.classList.add(cls);
+  // Override the transform with dynamic angle
+  const sign = TechState.tiltDirection === 'left' ? -1 : 1;
+  document.body.style.transform = `rotate(${sign * TechState.tiltAngle}deg) scale(0.98)`;
+  document.getElementById('tiltAngle').textContent = TechState.tiltAngle + '°';
+}
+
+function adjustTilt(delta) {
+  TechState.tiltAngle = Math.max(1, Math.min(8, TechState.tiltAngle + delta));
+  if (TechState.tiltActive) applyTilt();
+}
+
+// --- Fatigue Filter ---
+function toggleFatigueFilter() {
+  const card = document.getElementById('techFatigue');
+  const overlay = document.getElementById('fatigueOverlay');
+  const badge = document.getElementById('fatigueBadge');
+  if (TechState.fatigueActive) {
+    overlay.classList.remove('active', 'warn', 'danger');
+    badge.classList.remove('show');
+    if (TechState.fatigueInterval) { clearInterval(TechState.fatigueInterval); TechState.fatigueInterval = null; }
+    TechState.fatigueActive = false;
+    card.classList.remove('active');
+    card.querySelector('.tech-toggle span:last-child').textContent = '点击开启';
+    showToast('疲劳滤镜已关闭');
+  } else {
+    TechState.fatigueActive = true;
+    card.classList.add('active');
+    card.querySelector('.tech-toggle span:last-child').textContent = '已开启 · 实时监控';
+    badge.classList.add('show');
+    updateFatigueLevel();
+    TechState.fatigueInterval = setInterval(updateFatigueLevel, 5000);
+    showToast('疲劳滤镜已开启！页面停留越久越模糊');
+  }
+}
+
+function updateFatigueLevel() {
+  const overlay = document.getElementById('fatigueOverlay');
+  const badge = document.getElementById('fatigueBadge');
+  if (!overlay) return;
+  // Use real page active time (not just completed focus sessions)
+  // pageActiveTime is in seconds, convert to minutes
+  const activeMinutes = TechState.pageActiveTime / 60;
+  // Also factor in todayFocus from completed sessions
+  const totalMinutes = activeMinutes + (State.data.todayFocus || 0);
+
+  overlay.classList.remove('active', 'warn', 'danger');
+  badge.classList.remove('level-0', 'level-1', 'level-2', 'level-3');
+
+  let level = 0, label = '精力充沛';
+  if (totalMinutes >= 180) {
+    overlay.classList.add('danger');
+    level = 3; label = '严重疲劳';
+  } else if (totalMinutes >= 120) {
+    overlay.classList.add('warn');
+    level = 2; label = '高度疲劳';
+  } else if (totalMinutes >= 60) {
+    overlay.classList.add('active');
+    level = 1; label = '轻度疲劳';
+  }
+
+  badge.classList.add('level-' + level);
+  const fbLabel = document.getElementById('fbLabel');
+  const fbTime = document.getElementById('fbTime');
+  if (fbLabel) fbLabel.textContent = label;
+  if (fbTime) {
+    const h = Math.floor(totalMinutes / 60);
+    const m = Math.floor(totalMinutes % 60);
+    fbTime.textContent = h > 0 ? `${h}h${m}m` : `${m}m`;
+  }
+}
+
+// --- Page Activity Tracker (real-time, no timer needed) ---
+function startPageActivityTracking() {
+  // Track active time every second when page is visible
+  TechState.pageActiveInterval = setInterval(() => {
+    if (TechState.isPageVisible && document.hasFocus()) {
+      TechState.pageActiveTime++;
+    }
+    // Update fatigue badge even if fatigue filter not active
+    const badge = document.getElementById('fatigueBadge');
+    if (badge && badge.classList.contains('show')) {
+      updateFatigueLevel();
+    }
+  }, 1000);
+
+  // Track visibility change
+  TechState.visibilityHandler = () => {
+    TechState.isPageVisible = !document.hidden;
+  };
+  document.addEventListener('visibilitychange', TechState.visibilityHandler);
+}
+
+// --- Theme Toggle ---
+function setTheme(theme) {
+  TechState.theme = theme;
+  if (theme === 'light') {
+    document.documentElement.classList.add('light');
+  } else {
+    document.documentElement.classList.remove('light');
+  }
+  localStorage.setItem('codefuel_theme', theme);
+  // Update button styles
+  const darkBtn = document.getElementById('themeDarkBtn');
+  const lightBtn = document.getElementById('themeLightBtn');
+  if (darkBtn && lightBtn) {
+    if (theme === 'dark') {
+      darkBtn.style.cssText = 'padding:6px 16px;border-radius:100px;font-size:12px;cursor:pointer;border:1px solid var(--accent-green);background:rgba(0,230,138,0.08);color:var(--accent-green);font-family:inherit;font-weight:600';
+      lightBtn.style.cssText = 'padding:6px 16px;border-radius:100px;font-size:12px;cursor:pointer;border:1px solid var(--border-color);background:transparent;color:var(--text-secondary);font-family:inherit;font-weight:600';
+    } else {
+      darkBtn.style.cssText = 'padding:6px 16px;border-radius:100px;font-size:12px;cursor:pointer;border:1px solid var(--border-color);background:transparent;color:var(--text-secondary);font-family:inherit;font-weight:600';
+      lightBtn.style.cssText = 'padding:6px 16px;border-radius:100px;font-size:12px;cursor:pointer;border:1px solid var(--accent-green);background:rgba(0,230,138,0.08);color:var(--accent-green);font-family:inherit;font-weight:600';
+    }
+  }
+  showToast(theme === 'light' ? '已切换到亮色模式' : '已切换到暗色模式');
+}
+
+// --- Data Export/Import ---
+function exportData() {
+  const data = {
+    version: '1.0',
+    exportDate: new Date().toISOString(),
+    state: State,
+    settings: State.settings,
+    data: State.data
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `codefuel-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('数据已导出！');
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (imported.data) Object.assign(State.data, imported.data);
+      if (imported.settings) Object.assign(State.settings, imported.settings);
+      saveData();
+      saveSettings();
+      updateDashboard();
+      updateAI();
+      showToast('数据导入成功！');
+    } catch(err) {
+      showToast('导入失败：文件格式错误');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// --- Lock Screen ---
+function toggleLockScreen() {
+  const card = document.getElementById('techLock');
+  if (TechState.lockActive) {
+    TechState.lockActive = false;
+    card.classList.remove('active');
+    card.querySelector('.tech-toggle span:last-child').textContent = '点击开启';
+    showToast('强制锁屏已关闭');
+  } else {
+    TechState.lockActive = true;
+    card.classList.add('active');
+    card.querySelector('.tech-toggle span:last-child').textContent = '已开启 · 休息时触发';
+    showToast('强制锁屏已开启！休息时将全屏锁定');
+  }
+}
+
+function showLockScreen() {
+  if (!TechState.lockActive) return false;
+  const lock = document.getElementById('lockScreen');
+  lock.classList.add('show', 'animate');
+  TechState.lockCountdown = 10;
+  document.getElementById('lockCountdown').textContent = TechState.lockCountdown;
+  document.getElementById('lockSkip').disabled = true;
+  document.getElementById('lockSkip').textContent = '等待解锁...';
+  document.getElementById('lockSkip').classList.remove('ready');
+
+  const texts = ['深呼吸', '吸气', '屏息', '呼气', '放松'];
+  let textIdx = 0;
+  document.getElementById('lockText').textContent = texts[0];
+  const textInterval = setInterval(() => {
+    textIdx = (textIdx + 1) % texts.length;
+    document.getElementById('lockText').textContent = texts[textIdx];
+  }, 2000);
+
+  if (TechState.lockInterval) clearInterval(TechState.lockInterval);
+  TechState.lockInterval = setInterval(() => {
+    TechState.lockCountdown--;
+    document.getElementById('lockCountdown').textContent = TechState.lockCountdown;
+    if (TechState.lockCountdown <= 0) {
+      clearInterval(TechState.lockInterval);
+      clearInterval(textInterval);
+      const btn = document.getElementById('lockSkip');
+      btn.disabled = false;
+      btn.textContent = '解锁继续';
+      btn.classList.add('ready');
+    }
+  }, 1000);
+  return true;
+}
+
+function dismissLockScreen() {
+  const lock = document.getElementById('lockScreen');
+  const btn = document.getElementById('lockSkip');
+  if (btn.disabled) return;
+  lock.classList.remove('show', 'animate');
+  if (TechState.lockInterval) { clearInterval(TechState.lockInterval); TechState.lockInterval = null; }
+  // Resume break timer after lock screen dismissed
+  if (State.timer.isBreak && !State.timer.isRunning) startTimer();
+  showToast('休息结束，精力充沛！');
+}
+
+// --- Particle Celebration ---
+function toggleParticleEffect() {
+  const card = document.getElementById('techParticle');
+  if (TechState.particleActive) {
+    TechState.particleActive = false;
+    card.classList.remove('active');
+    card.querySelector('.tech-toggle span:last-child').textContent = '点击开启';
+    showToast('粒子效果已关闭');
+  } else {
+    TechState.particleActive = true;
+    card.classList.add('active');
+    card.querySelector('.tech-toggle span:last-child').textContent = '已开启 · 完成时触发';
+    showToast('粒子效果已开启！完成专注时庆祝');
+    // Demo immediately
+    createParticles();
+  }
+}
+
+function testParticleEffect() {
+  createParticles();
+  if (State.settings.sound) playBeep();
+  showToast('粒子效果演示！');
+}
+
+function createParticles() {
+  const container = document.getElementById('particleContainer');
+  const colors = ['#00e68a', '#00d4ff', '#a855f7', '#f59e0b', '#ef4444', '#22c55e'];
+  const count = 60;
+  const centerX = window.innerWidth / 2;
+  const centerY = window.innerHeight / 2;
+
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const size = 4 + Math.random() * 10;
+    p.style.width = size + 'px';
+    p.style.height = size + 'px';
+    p.style.background = color;
+    p.style.boxShadow = `0 0 ${size * 2}px ${color}`;
+    p.style.left = centerX + 'px';
+    p.style.top = centerY + 'px';
+    container.appendChild(p);
+
+    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+    const velocity = 150 + Math.random() * 300;
+    const tx = Math.cos(angle) * velocity;
+    const ty = Math.sin(angle) * velocity;
+    const duration = 800 + Math.random() * 600;
+
+    p.animate([
+      { transform: 'translate(0,0) scale(1)', opacity: 1 },
+      { transform: `translate(${tx}px, ${ty + 200}px) scale(0)`, opacity: 0 }
+    ], {
+      duration: duration,
+      easing: 'cubic-bezier(0.2, 0.6, 0.4, 1)',
+      fill: 'forwards'
+    });
+
+    setTimeout(() => p.remove(), duration + 100);
+  }
+
+  // Flash effect
+  const flash = document.createElement('div');
+  flash.style.cssText = `position:fixed;top:50%;left:50%;width:200px;height:200px;border-radius:50%;
+    background:radial-gradient(circle,rgba(0,230,138,0.3),transparent);transform:translate(-50%,-50%);
+    pointer-events:none;z-index:3999;`;
+  container.appendChild(flash);
+  flash.animate([
+    { transform: 'translate(-50%,-50%) scale(0)', opacity: 1 },
+    { transform: 'translate(-50%,-50%) scale(3)', opacity: 0 }
+  ], { duration: 600, easing: 'ease-out', fill: 'forwards' });
+  setTimeout(() => flash.remove(), 700);
+}
+
+// --- 3D Parallax Tilt ---
+function toggleParallaxTilt() {
+  const card = document.getElementById('techParallax');
+  if (TechState.parallaxActive) {
+    document.body.classList.remove('parallax-active');
+    document.querySelector('.app').style.transform = '';
+    if (TechState.parallaxHandler) {
+      document.removeEventListener('mousemove', TechState.parallaxHandler);
+      TechState.parallaxHandler = null;
+    }
+    TechState.parallaxActive = false;
+    card.classList.remove('active');
+    card.querySelector('.tech-toggle span:last-child').textContent = '点击开启';
+    showToast('3D 视差已关闭');
+  } else {
+    document.body.classList.add('parallax-active');
+    TechState.parallaxActive = true;
+    card.classList.add('active');
+    card.querySelector('.tech-toggle span:last-child').textContent = '已开启 · 跟随鼠标';
+
+    TechState.parallaxHandler = (e) => {
+      const x = (e.clientX / window.innerWidth - 0.5) * 2;
+      const y = (e.clientY / window.innerHeight - 0.5) * 2;
+      const app = document.querySelector('.app');
+      app.style.transform = `perspective(1200px) rotateY(${x * 2}deg) rotateX(${-y * 1.5}deg)`;
+      // Subtle card float
+      document.querySelectorAll('.dash-card, .relax-card, .tech-card').forEach((c, i) => {
+        const depth = (i % 3) * 0.5;
+        c.style.transform = `translateZ(${depth * 10}px) translateX(${x * depth * 3}px) translateY(${y * depth * 3}px)`;
+      });
+    };
+    document.addEventListener('mousemove', TechState.parallaxHandler);
+    showToast('3D 视差已开启！移动鼠标体验深度感');
+  }
+}
+
+// ========== UNIT TESTS ==========
+const TestRunner = {
+  results: [],
+  passed: 0,
+  failed: 0,
+  _savedState: null,
+  _savedStorage: {},
+
+  assert(condition, name, detail) {
+    if (condition) {
+      this.passed++;
+      this.results.push({ name, pass: true });
+    } else {
+      this.failed++;
+      this.results.push({ name, pass: false, detail: detail || '' });
+    }
+    return condition;
+  },
+
+  assertEqual(actual, expected, name) {
+    const ok = actual === expected;
+    if (!ok) {
+      this.assert(ok, name, `期望: ${expected}, 实际: ${actual}`);
+    } else {
+      this.assert(ok, name);
+    }
+    return ok;
+  },
+
+  saveState() {
+    this._savedState = JSON.parse(JSON.stringify(State));
+    this._savedStorage.data = localStorage.getItem('codefuel_data');
+    this._savedStorage.settings = localStorage.getItem('codefuel_settings');
+  },
+
+  restoreState() {
+    if (this._savedState) {
+      Object.assign(State, JSON.parse(JSON.stringify(this._savedState)));
+    }
+    if (this._savedStorage.data !== null) localStorage.setItem('codefuel_data', this._savedStorage.data);
+    else localStorage.removeItem('codefuel_data');
+    if (this._savedStorage.settings !== null) localStorage.setItem('codefuel_settings', this._savedStorage.settings);
+    else localStorage.removeItem('codefuel_settings');
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    hideBreakNotification();
+    closeRelax();
+    // Clean up tech state
+    if (TechState.tiltActive) togglePageTilt();
+    if (TechState.fatigueActive) toggleFatigueFilter();
+    if (TechState.lockActive) toggleLockScreen();
+    if (TechState.particleActive) toggleParticleEffect();
+    if (TechState.parallaxActive) toggleParallaxTilt();
+    if (TechState.neckYogaActive) closeNeckYoga();
+    if (TechState.breakSpaceActive) closeBreakSpace();
+    if (TechState.waterReminderActive) toggleWaterReminder();
+    if (TechState.sedentaryActive) toggleSedentaryAlert();
+    if (TechState.gardenActive) toggleGarden();
+    if (TechState.eyeCareActive) toggleEyeCare();
+    document.getElementById('fatigueBadge').classList.remove('show');
+    document.getElementById('lockScreen').classList.remove('show', 'animate');
+    document.getElementById('particleContainer').innerHTML = '';
+    document.getElementById('waterDropContainer').innerHTML = '';
+    document.getElementById('waterBanner').classList.remove('show');
+    document.getElementById('sedentaryPulse').classList.remove('show');
+    document.getElementById('sedentaryBanner').classList.remove('show');
+    const gc = document.getElementById('gardenContainer');
+    if (gc) gc.remove();
+    document.querySelector('.app').style.transform = '';
+  },
+
+  run() {
+    this.results = [];
+    this.passed = 0;
+    this.failed = 0;
+    this.saveState();
+
+    try {
+      this.testTimer();
+      this.testNotification();
+      this.testDashboard();
+      this.testRelax();
+      this.testAI();
+      this.testSettings();
+      this.testData();
+      this.testEdgeCases();
+      this.testBlackTech();
+    } catch(e) {
+      this.failed++;
+      this.results.push({ name: '测试套件异常', pass: false, detail: e.message });
+    }
+
+    this.restoreState();
+    this.showReport();
+  },
+
+  testTimer() {
+    // T1: initTimer - pomodoro mode
+    State.timer.mode = 'pomodoro';
+    State.settings.focusMin = 25;
+    initTimer();
+    this.assertEqual(State.timer.timeLeft, 25*60, 'T1: initTimer 番茄钟模式设置25分钟');
+    this.assertEqual(State.timer.isBreak, false, 'T2: initTimer 设置为专注模式');
+
+    // T3: initTimer - 5217 mode
+    State.timer.mode = '5217';
+    State.settings.focusMin = 52;
+    initTimer();
+    this.assertEqual(State.timer.timeLeft, 52*60, 'T3: initTimer 52/17模式设置52分钟');
+
+    // T4: initTimer - custom mode
+    State.timer.mode = 'custom';
+    State.settings.focusMin = 30;
+    initTimer();
+    this.assertEqual(State.timer.timeLeft, 30*60, 'T4: initTimer 自由模式使用自定义时长');
+
+    // T5: startTimer
+    State.timer.mode = 'pomodoro';
+    State.settings.focusMin = 25;
+    initTimer();
+    startTimer();
+    this.assertEqual(State.timer.isRunning, true, 'T5: startTimer 设置isRunning为true');
+    this.assert(timerInterval !== null, 'T6: startTimer 创建定时器');
+
+    // T7: pauseTimer
+    pauseTimer();
+    this.assertEqual(State.timer.isRunning, false, 'T7: pauseTimer 设置isRunning为false');
+    this.assert(timerInterval === null, 'T8: pauseTimer 清除定时器');
+
+    // T9: resetTimer
+    State.timer.timeLeft = 100;
+    State.timer.isBreak = true;
+    resetTimer();
+    this.assertEqual(State.timer.timeLeft, 25*60, 'T9: resetTimer 重置时间');
+    this.assertEqual(State.timer.isBreak, false, 'T10: resetTimer 重置为专注模式');
+
+    // T11: tick decrements
+    State.timer.timeLeft = 60;
+    State.timer.isBreak = false;
+    State.timer.isRunning = true;
+    tick();
+    this.assertEqual(State.timer.timeLeft, 59, 'T11: tick 每秒递减1');
+
+    // T12: tick force triggers focus end -> break
+    State.timer.mode = 'pomodoro';
+    State.settings.focusMin = 25;
+    State.settings.breakMin = 5;
+    State.data.todayFocus = 0;
+    State.data.todayRounds = 0;
+    State.timer.isBreak = false;
+    State.timer.timeLeft = 25*60;
+    State.timer.isRunning = true;
+    tick(true);
+    this.assertEqual(State.timer.isBreak, true, 'T12: tick(force) 专注结束进入休息');
+    this.assertEqual(State.timer.timeLeft, 5*60, 'T13: tick(force) 休息时间正确设置');
+    this.assert(State.data.todayFocus >= 25, 'T14: tick(force) 记录专注时长');
+    this.assertEqual(State.data.todayRounds, 1, 'T15: tick(force) 完成轮数+1');
+    this.assertEqual(State.timer.isRunning, false, 'T15b: tick(force) 专注结束后暂停计时器');
+
+    // T16: tick force triggers break end -> focus
+    State.data.todayBreaks = 0;
+    State.timer.isBreak = true;
+    State.timer.timeLeft = 5*60;
+    tick(true);
+    this.assertEqual(State.timer.isBreak, false, 'T16: tick(force) 休息结束进入专注');
+    this.assertEqual(State.data.todayBreaks, 1, 'T17: tick(force) 休息次数+1');
+    this.assertEqual(State.timer.currentRound, 2, 'T18: tick(force) 轮数递增');
+
+    // T19: setMode
+    State.timer.mode = 'pomodoro';
+    setMode('5217');
+    this.assertEqual(State.timer.mode, '5217', 'T19: setMode 切换模式');
+    this.assertEqual(State.timer.isRunning, false, 'T20: setMode 暂停计时器');
+  },
+
+  testNotification() {
+    // N1: showBreakNotification adds 'show' class
+    hideBreakNotification();
+    showBreakNotification();
+    const n = document.getElementById('breakNotification');
+    this.assert(n.classList.contains('show'), 'N1: showBreakNotification 添加show类');
+    this.assertEqual(isBreakNotificationActive, true, 'N2: showBreakNotification 设置active标志');
+
+    // N3: hideBreakNotification removes 'show' class
+    hideBreakNotification();
+    this.assert(!n.classList.contains('show'), 'N3: hideBreakNotification 移除show类');
+    this.assertEqual(isBreakNotificationActive, false, 'N4: hideBreakNotification 清除active标志');
+    this.assert(breakNotificationTimeout === null, 'N5: hideBreakNotification 清除timeout');
+
+    // N6: acceptBreak hides notification
+    showBreakNotification();
+    acceptBreak();
+    this.assert(!n.classList.contains('show'), 'N6: acceptBreak 隐藏通知');
+    this.assertEqual(isBreakNotificationActive, false, 'N7: acceptBreak 清除active标志');
+
+    // N8: skipBreak hides notification and processes break end
+    State.timer.mode = 'pomodoro';
+    State.settings.focusMin = 25;
+    State.settings.breakMin = 5;
+    State.timer.isBreak = true;
+    State.timer.timeLeft = 5*60;
+    State.data.todayBreaks = 0;
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    showBreakNotification();
+    skipBreak();
+    this.assert(!n.classList.contains('show'), 'N8: skipBreak 隐藏通知');
+    this.assertEqual(isBreakNotificationActive, false, 'N9: skipBreak 清除active标志');
+    this.assertEqual(State.timer.isBreak, false, 'N10: skipBreak 结束休息进入专注');
+    this.assertEqual(State.data.todayBreaks, 1, 'N11: skipBreak 记录休息次数');
+    // Clean up timer started by skipBreak
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+
+    // N12: skipBreak does nothing when isBreak is false
+    hideBreakNotification();
+    State.timer.isBreak = false;
+    const beforeBreaks = State.data.todayBreaks;
+    const beforeIsBreak = State.timer.isBreak;
+    skipBreak();
+    this.assertEqual(State.data.todayBreaks, beforeBreaks, 'N12: skipBreak isBreak=false时不处理');
+    this.assertEqual(State.timer.isBreak, beforeIsBreak, 'N13: skipBreak isBreak=false时不改变状态');
+
+    // N14: skipBreak does not call tick when isBreak is false
+    State.timer.isBreak = false;
+    showBreakNotification();
+    const beforeRounds = State.data.todayRounds;
+    skipBreak();
+    this.assertEqual(State.data.todayRounds, beforeRounds, 'N14: skipBreak isBreak=false时不触发tick');
+    this.assert(!n.classList.contains('show'), 'N15: skipBreak 仍然隐藏通知');
+
+    // N16: Multiple showBreakNotification calls don't stack timeouts
+    showBreakNotification();
+    const firstTimeout = breakNotificationTimeout;
+    showBreakNotification();
+    const secondTimeout = breakNotificationTimeout;
+    this.assert(firstTimeout !== secondTimeout, 'N16: 重复调用生成新timeout');
+    // The old timeout should be cleared by hideBreakNotification inside showBreakNotification
+    hideBreakNotification();
+    this.assert(breakNotificationTimeout === null, 'N17: hideBreakNotification 清除当前timeout');
+  },
+
+  testDashboard() {
+    // D1: updateDashboard renders coding time
+    State.data.todayFocus = 90;
+    State.data.todayBreaks = 2;
+    State.data.todayRounds = 3;
+    State.data.waterCount = 4;
+    State.data.timeline = [];
+    State.data.weekData = [];
+    State.data.streak = 5;
+    updateDashboard();
+    this.assert(document.getElementById('dashCodingTime').textContent.includes('1h 30m'), 'D1: 看板渲染编码时长');
+    this.assertEqual(document.getElementById('dashBreakCount').textContent, '2', 'D2: 看板渲染休息次数');
+    this.assertEqual(document.getElementById('dashStreak').textContent, '5', 'D3: 看板渲染连续天数');
+    this.assertEqual(document.getElementById('todayRounds').textContent, '3', 'D4: 计时器页渲染完成轮数');
+
+    // D5: calculateFatigue - no focus
+    State.data.todayFocus = 0;
+    State.data.todayBreaks = 0;
+    let f = calculateFatigue();
+    this.assertEqual(f.level, 'low', 'D5: 无编码时疲劳指数为低');
+
+    // D6: calculateFatigue - high
+    State.data.todayFocus = 250;
+    State.data.todayBreaks = 1;
+    f = calculateFatigue();
+    this.assertEqual(f.level, 'high', 'D6: 过度编码时疲劳指数为高');
+
+    // D7: calculateFatigue - mid
+    State.data.todayFocus = 130;
+    State.data.todayBreaks = 3;
+    f = calculateFatigue();
+    this.assertEqual(f.level, 'mid', 'D7: 中等编码时疲劳指数为中');
+
+    // D8: calculateFatigue - low with good ratio
+    State.data.todayFocus = 60;
+    State.data.todayBreaks = 3;
+    f = calculateFatigue();
+    this.assertEqual(f.level, 'low', 'D8: 休息充足时疲劳指数为低');
+
+    // D9: renderWeekChart creates 7 bars
+    State.data.weekData = [];
+    renderWeekChart();
+    const bars = document.querySelectorAll('#weekChart .week-bar-col');
+    this.assertEqual(bars.length, 7, 'D9: 周图表渲染7个柱子');
+
+    // D10: renderWater creates 8 cups
+    State.data.waterCount = 3;
+    renderWater();
+    const cups = document.querySelectorAll('#waterCups .water-cup');
+    this.assertEqual(cups.length, 8, 'D10: 饮水追踪渲染8个杯子');
+    const filled = document.querySelectorAll('#waterCups .water-cup.filled');
+    this.assertEqual(filled.length, 3, 'D11: 饮水追踪正确显示已饮杯数');
+
+    // D12: setWater updates count
+    setWater(5);
+    this.assertEqual(State.data.waterCount, 5, 'D12: setWater 更新饮水计数');
+
+    // D13: renderHealthScore - zero state
+    State.data.todayFocus = 0;
+    State.data.todayBreaks = 0;
+    State.data.waterCount = 0;
+    State.data.streak = 0;
+    renderHealthScore();
+    this.assertEqual(document.getElementById('scoreText').textContent, '0', 'D13: 健康评分零状态为0');
+
+    // D14: renderHealthScore - high score
+    State.data.todayFocus = 120;
+    State.data.todayBreaks = 4;
+    State.data.waterCount = 8;
+    State.data.streak = 5;
+    renderHealthScore();
+    const score = parseInt(document.getElementById('scoreText').textContent);
+    this.assert(score >= 80, 'D14: 高分状态健康评分>=80');
+
+    // D15: renderTimeline - empty state
+    State.data.timeline = [];
+    renderTimeline();
+    this.assert(document.getElementById('timeline').innerHTML.includes('暂无记录'), 'D15: 时间线空状态正确');
+
+    // D16: renderTimeline - with data
+    State.data.timeline = [
+      { time: '10:00', type: 'focus', duration: 25 },
+      { time: '10:25', type: 'break', duration: 5 }
+    ];
+    renderTimeline();
+    this.assert(document.getElementById('timeline').innerHTML.includes('专注 25 分钟'), 'D16: 时间线渲染专注记录');
+    this.assert(document.getElementById('timeline').innerHTML.includes('休息 5 分钟'), 'D17: 时间线渲染休息记录');
+  },
+
+  testRelax() {
+    // R1: startRelax opens modal
+    startRelax('eye');
+    this.assert(document.getElementById('relaxModal').classList.contains('show'), 'R1: startRelax 打开弹窗');
+    this.assertEqual(relaxState.program.title, '眼部放松操', 'R2: startRelax 设置正确程序');
+    this.assertEqual(relaxState.step, 0, 'R3: startRelax 从第0步开始');
+
+    // R4: relaxNext advances step
+    relaxNext();
+    this.assertEqual(relaxState.step, 1, 'R4: relaxNext 前进一步');
+
+    // R5: relaxPrev goes back
+    relaxPrev();
+    this.assertEqual(relaxState.step, 0, 'R5: relaxPrev 后退一步');
+
+    // R6: relaxPrev does nothing at step 0
+    relaxPrev();
+    this.assertEqual(relaxState.step, 0, 'R6: relaxPrev 在第0步不后退');
+
+    // R7: closeRelax closes modal
+    closeRelax();
+    this.assert(!document.getElementById('relaxModal').classList.contains('show'), 'R7: closeRelax 关闭弹窗');
+    this.assert(relaxState.timer === null, 'R8: closeRelax 清除定时器');
+
+    // R9: startRelax with different programs
+    startRelax('neck');
+    this.assertEqual(relaxState.program.title, '颈椎拉伸', 'R9: startRelax 颈椎拉伸');
+    closeRelax();
+
+    startRelax('breath');
+    this.assertEqual(relaxState.program.title, '正念呼吸', 'R10: startRelax 正念呼吸');
+    closeRelax();
+
+    startRelax('shoulder');
+    this.assertEqual(relaxState.program.title, '肩背活动', 'R11: startRelax 肩背活动');
+    closeRelax();
+
+    // R12: Program steps count
+    this.assertEqual(RELAX_PROGRAMS.eye.steps.length, 8, 'R12: 眼部放松操8个步骤');
+    this.assertEqual(RELAX_PROGRAMS.neck.steps.length, 8, 'R13: 颈椎拉伸8个步骤');
+    this.assertEqual(RELAX_PROGRAMS.breath.steps.length, 8, 'R14: 正念呼吸8个步骤');
+    this.assertEqual(RELAX_PROGRAMS.shoulder.steps.length, 7, 'R15: 肩背活动7个步骤');
+  },
+
+  testAI() {
+    // A1: Default suggestion when no data
+    State.data.todayFocus = 0;
+    State.data.todayBreaks = 0;
+    State.data.waterCount = 0;
+    State.data.todayRounds = 0;
+    updateAI();
+    this.assert(document.getElementById('aiSuggestions').innerHTML.includes('专注'), 'A1: 无数据时显示默认建议');
+
+    // A2: Fatigue warning
+    State.data.todayFocus = 250;
+    State.data.todayBreaks = 1;
+    State.data.waterCount = 2;
+    State.data.todayRounds = 5;
+    updateAI();
+    this.assert(document.getElementById('aiSuggestions').innerHTML.includes('疲劳预警'), 'A2: 高疲劳时显示预警');
+
+    // A3: Water warning
+    State.data.todayFocus = 70;
+    State.data.todayBreaks = 1;
+    State.data.waterCount = 2;
+    State.data.todayRounds = 2;
+    updateAI();
+    this.assert(document.getElementById('aiSuggestions').innerHTML.includes('饮水不足'), 'A3: 饮水不足时显示提醒');
+
+    // A4: Positive feedback
+    State.data.todayFocus = 100;
+    State.data.todayBreaks = 3;
+    State.data.waterCount = 6;
+    State.data.todayRounds = 3;
+    updateAI();
+    this.assert(document.getElementById('aiSuggestions').innerHTML.includes('状态出色'), 'A4: 状态好时显示正面反馈');
+
+    // A5: AI analysis values
+    State.data.todayFocus = 100;
+    State.data.todayRounds = 4;
+    updateAI();
+    this.assert(document.getElementById('aiAvgFocus').textContent.includes('25'), 'A5: AI分析平均专注时长正确');
+  },
+
+  testSettings() {
+    // S1: saveSettings saves to localStorage
+    State.settings.focusMin = 30;
+    State.settings.breakMin = 10;
+    State.settings.water = true;
+    State.settings.sedentary = false;
+    document.getElementById('setFocusMin').value = 30;
+    document.getElementById('setBreakMin').value = 10;
+    document.getElementById('setWater').classList.add('on');
+    document.getElementById('setSedentary').classList.remove('on');
+    document.getElementById('setFlexible').classList.add('on');
+    document.getElementById('setSound').classList.remove('on');
+    saveSettings();
+    const saved = JSON.parse(localStorage.getItem('codefuel_settings'));
+    this.assertEqual(saved.focusMin, 30, 'S1: saveSettings 保存专注时长');
+    this.assertEqual(saved.breakMin, 10, 'S2: saveSettings 保存休息时长');
+    this.assertEqual(saved.water, true, 'S3: saveSettings 保存饮水提醒');
+    this.assertEqual(saved.sedentary, false, 'S4: saveSettings 保存久坐提醒');
+
+    // S5: initSettings loads from state
+    State.settings.focusMin = 45;
+    State.settings.breakMin = 15;
+    State.settings.water = false;
+    State.settings.sedentary = true;
+    State.settings.flexible = false;
+    State.settings.sound = true;
+    State.timer.mode = '5217';
+    initSettings();
+    this.assertEqual(document.getElementById('setFocusMin').value, '45', 'S5: initSettings 加载专注时长');
+    this.assertEqual(document.getElementById('setBreakMin').value, '15', 'S6: initSettings 加载休息时长');
+    this.assertEqual(document.getElementById('setMode').value, '5217', 'S7: initSettings 加载模式');
+    this.assert(!document.getElementById('setWater').classList.contains('on'), 'S8: initSettings 加载饮水开关');
+    this.assert(document.getElementById('setSedentary').classList.contains('on'), 'S9: initSettings 加载久坐开关');
+    this.assert(document.getElementById('setSound').classList.contains('on'), 'S10: initSettings 加载声音开关');
+  },
+
+  testData() {
+    // DT1: saveData saves to localStorage
+    State.data.todayFocus = 120;
+    State.data.todayBreaks = 3;
+    State.data.todayRounds = 4;
+    State.data.waterCount = 5;
+    State.data.timeline = [{ time: '10:00', type: 'focus', duration: 25 }];
+    saveData();
+    const saved = JSON.parse(localStorage.getItem('codefuel_data'));
+    this.assertEqual(saved.todayFocus, 120, 'DT1: saveData 保存专注时长');
+    this.assertEqual(saved.todayBreaks, 3, 'DT2: saveData 保存休息次数');
+    this.assertEqual(saved.waterCount, 5, 'DT3: saveData 保存饮水计数');
+    this.assert(saved.lastDate !== '', 'DT4: saveData 保存日期');
+
+    // DT5: clearTodayData resets today's data
+    clearTodayData();
+    this.assertEqual(State.data.todayFocus, 0, 'DT5: clearTodayData 重置专注时长');
+    this.assertEqual(State.data.todayBreaks, 0, 'DT6: clearTodayData 重置休息次数');
+    this.assertEqual(State.data.todayRounds, 0, 'DT7: clearTodayData 重置完成轮数');
+    this.assertEqual(State.data.waterCount, 0, 'DT8: clearTodayData 重置饮水计数');
+    this.assertEqual(State.data.timeline.length, 0, 'DT9: clearTodayData 清空时间线');
+
+    // DT10: clearAllData removes from localStorage
+    clearAllData();
+    this.assertEqual(State.data.todayFocus, 0, 'DT10: clearAllData 重置所有数据');
+    this.assertEqual(State.data.streak, 0, 'DT11: clearAllData 重置连续天数');
+    this.assertEqual(State.data.weekData.length, 0, 'DT12: clearAllData 清空周数据');
+
+    // DT13: loadData handles missing data gracefully
+    localStorage.removeItem('codefuel_data');
+    localStorage.removeItem('codefuel_settings');
+    loadData();
+    this.assert(State.data.todayFocus !== undefined, 'DT13: loadData 无数据时不崩溃');
+  },
+
+  testEdgeCases() {
+    // E1: Rapid skipBreak calls don't cause errors
+    State.timer.mode = 'pomodoro';
+    State.settings.focusMin = 25;
+    State.settings.breakMin = 5;
+    State.timer.isBreak = true;
+    State.timer.timeLeft = 5*60;
+    State.data.todayBreaks = 0;
+    showBreakNotification();
+    skipBreak();
+    skipBreak(); // Should be no-op since notification is already hidden
+    skipBreak(); // Should be no-op
+    this.assert(true, 'E1: 连续快速点击skipBreak不崩溃');
+
+    // E2: tick with negative timeLeft
+    State.timer.isBreak = false;
+    State.timer.timeLeft = -5;
+    State.data.todayFocus = 0;
+    State.data.todayRounds = 0;
+    tick();
+    this.assert(State.timer.isBreak === true, 'E2: tick 负数timeLeft正确处理');
+
+    // E3: setWater with 0
+    setWater(0);
+    this.assertEqual(State.data.waterCount, 0, 'E3: setWater(0) 清空饮水计数');
+    const filled = document.querySelectorAll('#waterCups .water-cup.filled');
+    this.assertEqual(filled.length, 0, 'E4: setWater(0) 无已饮杯子');
+
+    // E5: setWater with 8 (max)
+    setWater(8);
+    this.assertEqual(State.data.waterCount, 8, 'E5: setWater(8) 达到最大值');
+    const allFilled = document.querySelectorAll('#waterCups .water-cup.filled');
+    this.assertEqual(allFilled.length, 8, 'E6: setWater(8) 所有杯子已满');
+
+    // E7: setWater with value > 8
+    setWater(10);
+    const cups = document.querySelectorAll('#waterCups .water-cup');
+    this.assertEqual(cups.length, 8, 'E7: setWater 超过8杯仍只渲染8个杯子');
+
+    // E8: calculateFatigue with zero division
+    State.data.todayFocus = 0;
+    State.data.todayBreaks = 0;
+    let f = calculateFatigue();
+    this.assertEqual(f.level, 'low', 'E8: calculateFatigue 零除法安全');
+
+    // E9: renderWeekChart with empty weekData
+    State.data.weekData = null;
+    renderWeekChart();
+    const bars = document.querySelectorAll('#weekChart .week-bar-col');
+    this.assertEqual(bars.length, 7, 'E9: renderWeekChart null数据安全');
+
+    // E10: updateAI with extreme values
+    State.data.todayFocus = 999;
+    State.data.todayBreaks = 999;
+    State.data.waterCount = 999;
+    State.data.todayRounds = 999;
+    updateAI();
+    this.assert(true, 'E10: updateAI 极端值不崩溃');
+
+    // E11: tick(true) when not in break and notification not active
+    hideBreakNotification();
+    State.timer.isBreak = false;
+    State.timer.mode = 'pomodoro';
+    State.settings.focusMin = 25;
+    State.settings.breakMin = 5;
+    State.data.todayFocus = 0;
+    State.data.todayRounds = 0;
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    tick(true);
+    this.assert(State.timer.isBreak === true, 'E11: tick(true) 专注模式正确切换到休息');
+    this.assert(isBreakNotificationActive === true, 'E12: tick(true) 专注结束弹出通知');
+    this.assertEqual(State.timer.isRunning, false, 'E12b: tick(true) 专注结束后计时器暂停');
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+
+    // E13: Notification auto-hide works (simulate)
+    showBreakNotification();
+    this.assert(isBreakNotificationActive === true, 'E13: 通知显示后active为true');
+    hideBreakNotification();
+    this.assert(isBreakNotificationActive === false, 'E14: 通知隐藏后active为false');
+    this.assert(breakNotificationTimeout === null, 'E15: 通知隐藏后timeout已清除');
+
+    // E16: switchView for all views
+    switchView('timer');
+    this.assert(document.getElementById('view-timer').classList.contains('active'), 'E16: switchView 切换到计时器');
+    switchView('dashboard');
+    this.assert(document.getElementById('view-dashboard').classList.contains('active'), 'E17: switchView 切换到看板');
+    switchView('relax');
+    this.assert(document.getElementById('view-relax').classList.contains('active'), 'E18: switchView 切换到放松');
+    switchView('ai');
+    this.assert(document.getElementById('view-ai').classList.contains('active'), 'E19: switchView 切换到AI');
+    switchView('settings');
+    this.assert(document.getElementById('view-settings').classList.contains('active'), 'E20: switchView 切换到设置');
+
+    // E21: MODES object integrity
+    this.assertEqual(MODES.pomodoro.focus, 25, 'E21: 番茄钟默认专注25分钟');
+    this.assertEqual(MODES.pomodoro.break, 5, 'E22: 番茄钟默认休息5分钟');
+    this.assertEqual(MODES['5217'].focus, 52, 'E23: 52/17法则专注52分钟');
+    this.assertEqual(MODES['5217'].break, 17, 'E24: 52/17法则休息17分钟');
+
+    // E25: RING_CIRCUMFERENCE correct
+    this.assert(RING_CIRCUMFERENCE > 0, 'E25: 圆环周长正确计算');
+
+    // E26: playBeep doesn't crash
+    State.settings.sound = true;
+    playBeep();
+    this.assert(true, 'E26: playBeep 不崩溃');
+
+    // E27: showToast works
+    showToast('测试消息');
+    this.assert(document.getElementById('toast').classList.contains('show'), 'E27: showToast 显示提示');
+
+    // E28: updateNavTimer works
+    State.timer.timeLeft = 90;
+    updateNavTimer();
+    this.assertEqual(document.getElementById('navTimer').textContent, '01:30', 'E28: updateNavTimer 正确显示导航计时器');
+
+    // E29: updateRing works
+    State.timer.isBreak = false;
+    State.timer.mode = 'pomodoro';
+    State.settings.focusMin = 25;
+    State.timer.timeLeft = 25*60;
+    updateRing();
+    const offset = document.getElementById('ringProgress').style.strokeDashoffset;
+    this.assert(parseFloat(offset) === 0 || offset === '', 'E29: updateRing 满进度时偏移为0');
+
+    // E30: Relax program step durations are positive
+    let allValid = true;
+    for (const key in RELAX_PROGRAMS) {
+      RELAX_PROGRAMS[key].steps.forEach(s => {
+        if (s.duration <= 0) allValid = false;
+      });
+    }
+    this.assert(allValid, 'E30: 所有放松步骤时长为正数');
+  },
+
+  testBlackTech() {
+    // BT1: Page tilt toggle
+    const wasActive = TechState.tiltActive;
+    if (wasActive) togglePageTilt();
+    this.assertEqual(TechState.tiltActive, false, 'BT1: 网页倾斜初始为关闭');
+    togglePageTilt();
+    this.assertEqual(TechState.tiltActive, true, 'BT2: togglePageTilt 开启倾斜');
+    this.assert(document.body.classList.contains('tilt-left') || document.body.classList.contains('tilt-right'), 'BT3: 倾斜添加body类');
+    this.assert(document.getElementById('tiltControl').classList.contains('show'), 'BT4: 倾斜控制面板显示');
+    togglePageTilt();
+    this.assertEqual(TechState.tiltActive, false, 'BT5: togglePageTilt 关闭倾斜');
+    this.assert(!document.body.classList.contains('tilt-left') && !document.body.classList.contains('tilt-right'), 'BT6: 关闭后移除body类');
+
+    // BT7: adjustTilt changes angle
+    TechState.tiltAngle = 3;
+    adjustTilt(2);
+    this.assertEqual(TechState.tiltAngle, 5, 'BT7: adjustTilt 增加角度');
+    adjustTilt(-1);
+    this.assertEqual(TechState.tiltAngle, 4, 'BT8: adjustTilt 减少角度');
+    adjustTilt(-10);
+    this.assertEqual(TechState.tiltAngle, 1, 'BT9: adjustTilt 最小值1度');
+    adjustTilt(10);
+    this.assertEqual(TechState.tiltAngle, 8, 'BT10: adjustTilt 最大值8度');
+
+    // BT11: Fatigue filter toggle
+    this.assertEqual(TechState.fatigueActive, false, 'BT11: 疲劳滤镜初始为关闭');
+    toggleFatigueFilter();
+    this.assertEqual(TechState.fatigueActive, true, 'BT12: toggleFatigueFilter 开启');
+    this.assert(document.getElementById('fatigueOverlay') !== null, 'BT13: 疲劳滤镜DOM存在');
+    toggleFatigueFilter();
+    this.assertEqual(TechState.fatigueActive, false, 'BT14: toggleFatigueFilter 关闭');
+
+    // BT15: updateFatigueLevel - no fatigue (pageActiveTime + todayFocus)
+    TechState.fatigueActive = true;
+    TechState.pageActiveTime = 0;
+    State.data.todayFocus = 30;
+    updateFatigueLevel();
+    this.assert(!document.getElementById('fatigueOverlay').classList.contains('active'), 'BT15: 30分钟无滤镜');
+    // BT16: mild fatigue
+    TechState.pageActiveTime = 0;
+    State.data.todayFocus = 70;
+    updateFatigueLevel();
+    this.assert(document.getElementById('fatigueOverlay').classList.contains('active'), 'BT16: 70分钟轻微滤镜');
+    // BT17: moderate fatigue
+    TechState.pageActiveTime = 0;
+    State.data.todayFocus = 130;
+    updateFatigueLevel();
+    this.assert(document.getElementById('fatigueOverlay').classList.contains('warn'), 'BT17: 130分钟警告滤镜');
+    // BT18: severe fatigue
+    TechState.pageActiveTime = 0;
+    State.data.todayFocus = 200;
+    updateFatigueLevel();
+    this.assert(document.getElementById('fatigueOverlay').classList.contains('danger'), 'BT18: 200分钟危险滤镜');
+    // BT18b: pageActiveTime also contributes to fatigue
+    TechState.pageActiveTime = 3700; // ~61 minutes
+    State.data.todayFocus = 0;
+    updateFatigueLevel();
+    this.assert(document.getElementById('fatigueOverlay').classList.contains('active'), 'BT18b: 页面活跃61分钟触发轻度滤镜');
+    // BT18c: pageActiveTime + todayFocus combined
+    TechState.pageActiveTime = 3600; // 60 min
+    State.data.todayFocus = 70; // 70 min
+    updateFatigueLevel();
+    this.assert(document.getElementById('fatigueOverlay').classList.contains('warn'), 'BT18c: 页面60分+专注70分=130分触发警告');
+    TechState.pageActiveTime = 0;
+    TechState.fatigueActive = false;
+
+    // BT19: Lock screen toggle
+    this.assertEqual(TechState.lockActive, false, 'BT19: 锁屏初始为关闭');
+    toggleLockScreen();
+    this.assertEqual(TechState.lockActive, true, 'BT20: toggleLockScreen 开启');
+    toggleLockScreen();
+    this.assertEqual(TechState.lockActive, false, 'BT21: toggleLockScreen 关闭');
+
+    // BT22: showLockScreen does nothing when inactive
+    TechState.lockActive = false;
+    const result = showLockScreen();
+    this.assertEqual(result, false, 'BT22: showLockScreen 未激活时返回false');
+    this.assert(!document.getElementById('lockScreen').classList.contains('show'), 'BT23: showLockScreen 未激活时不显示');
+
+    // BT24: showLockScreen shows when active
+    TechState.lockActive = true;
+    showLockScreen();
+    this.assert(document.getElementById('lockScreen').classList.contains('show'), 'BT24: showLockScreen 激活时显示');
+    this.assertEqual(TechState.lockCountdown, 10, 'BT25: 锁屏倒计时10秒');
+    // Clean up
+    document.getElementById('lockScreen').classList.remove('show', 'animate');
+    if (TechState.lockInterval) { clearInterval(TechState.lockInterval); TechState.lockInterval = null; }
+    TechState.lockActive = false;
+
+    // BT26: Particle effect toggle
+    this.assertEqual(TechState.particleActive, false, 'BT26: 粒子效果初始为关闭');
+    toggleParticleEffect();
+    this.assertEqual(TechState.particleActive, true, 'BT27: toggleParticleEffect 开启');
+    toggleParticleEffect();
+    this.assertEqual(TechState.particleActive, false, 'BT28: toggleParticleEffect 关闭');
+
+    // BT29: createParticles creates DOM elements
+    const containerBefore = document.getElementById('particleContainer').children.length;
+    createParticles();
+    this.assert(document.getElementById('particleContainer').children.length > containerBefore, 'BT29: createParticles 创建粒子元素');
+    // Clean up particles
+    setTimeout(() => { document.getElementById('particleContainer').innerHTML = ''; }, 2000);
+
+    // BT30: testParticleEffect doesn't crash
+    testParticleEffect();
+    this.assert(true, 'BT30: testParticleEffect 不崩溃');
+
+    // BT31: Parallax toggle
+    this.assertEqual(TechState.parallaxActive, false, 'BT31: 3D视差初始为关闭');
+    toggleParallaxTilt();
+    this.assertEqual(TechState.parallaxActive, true, 'BT32: toggleParallaxTilt 开启');
+    this.assert(document.body.classList.contains('parallax-active'), 'BT33: parallax-active 类已添加');
+    this.assert(TechState.parallaxHandler !== null, 'BT34: 鼠标事件处理器已注册');
+    toggleParallaxTilt();
+    this.assertEqual(TechState.parallaxActive, false, 'BT35: toggleParallaxTilt 关闭');
+    this.assert(!document.body.classList.contains('parallax-active'), 'BT36: parallax-active 类已移除');
+    this.assert(TechState.parallaxHandler === null, 'BT37: 鼠标事件处理器已注销');
+
+    // BT38: TechState structure integrity
+    this.assert(typeof TechState === 'object', 'BT38: TechState 是对象');
+    this.assert('tiltActive' in TechState, 'BT39: TechState 包含 tiltActive');
+    this.assert('fatigueActive' in TechState, 'BT40: TechState 包含 fatigueActive');
+    this.assert('lockActive' in TechState, 'BT41: TechState 包含 lockActive');
+    this.assert('particleActive' in TechState, 'BT42: TechState 包含 particleActive');
+    this.assert('parallaxActive' in TechState, 'BT43: TechState 包含 parallaxActive');
+
+    // BT44: switchView to tech works
+    switchView('tech');
+    this.assert(document.getElementById('view-tech').classList.contains('active'), 'BT44: switchView 切换到黑科技');
+    switchView('timer');
+
+    // BT45: Neck Yoga Coach
+    this.assertEqual(TechState.neckYogaActive, false, 'BT45: 颈椎瑜伽初始为关闭');
+    this.assertEqual(NECK_YOGA_STEPS.length, 6, 'BT46: 颈椎瑜伽6个动作步骤');
+    startNeckYoga();
+    this.assertEqual(TechState.neckYogaActive, true, 'BT47: startNeckYoga 开启');
+    this.assert(document.getElementById('neckYogaOverlay').classList.contains('show'), 'BT48: 颈椎瑜伽覆盖层显示');
+    this.assertEqual(TechState.neckYogaStep, 0, 'BT49: 颈椎瑜伽从第0步开始');
+    const yogaDots = document.querySelectorAll('.yoga-dot');
+    this.assertEqual(yogaDots.length, 6, 'BT50: 颈椎瑜伽6个进度点');
+    closeNeckYoga();
+    this.assertEqual(TechState.neckYogaActive, false, 'BT51: closeNeckYoga 关闭');
+    this.assert(!document.getElementById('neckYogaOverlay').classList.contains('show'), 'BT52: 颈椎瑜伽覆盖层隐藏');
+
+    // BT53: Neck Yoga steps have valid data
+    let yogaValid = true;
+    NECK_YOGA_STEPS.forEach(s => {
+      if (typeof s.tilt !== 'number' || typeof s.duration !== 'number' || !s.action || !s.arrow) yogaValid = false;
+    });
+    this.assert(yogaValid, 'BT53: 颈椎瑜伽步骤数据完整');
+
+    // BT54: Break Space
+    this.assertEqual(TechState.breakSpaceActive, false, 'BT54: 休息空间初始为关闭');
+    State.settings.breakMin = 5;
+    startBreakSpace();
+    this.assertEqual(TechState.breakSpaceActive, true, 'BT55: startBreakSpace 开启');
+    this.assert(document.getElementById('breakSpace').classList.contains('show'), 'BT56: 休息空间显示');
+    const stars = document.querySelectorAll('#starfield .star');
+    this.assert(stars.length > 50, 'BT57: 星空生成星星');
+    closeBreakSpace();
+    this.assertEqual(TechState.breakSpaceActive, false, 'BT58: closeBreakSpace 关闭');
+
+    // BT59: Water Reminder
+    this.assertEqual(TechState.waterReminderActive, false, 'BT59: 水滴提醒初始为关闭');
+    toggleWaterReminder();
+    this.assertEqual(TechState.waterReminderActive, true, 'BT60: toggleWaterReminder 开启');
+    toggleWaterReminder();
+    this.assertEqual(TechState.waterReminderActive, false, 'BT61: toggleWaterReminder 关闭');
+
+    // BT62: triggerWaterReminder creates drops
+    const dropsBefore = document.getElementById('waterDropContainer').children.length;
+    triggerWaterReminder();
+    this.assert(document.getElementById('waterBanner').classList.contains('show'), 'BT62: triggerWaterReminder 显示横幅');
+    document.getElementById('waterBanner').classList.remove('show');
+
+    // BT63: confirmWater increments water count
+    const waterBefore = State.data.waterCount;
+    confirmWater();
+    this.assertEqual(State.data.waterCount, Math.min(8, waterBefore + 1), 'BT63: confirmWater 增加饮水计数');
+
+    // BT64: Sedentary Alert
+    this.assertEqual(TechState.sedentaryActive, false, 'BT64: 久坐检测初始为关闭');
+    toggleSedentaryAlert();
+    this.assertEqual(TechState.sedentaryActive, true, 'BT65: toggleSedentaryAlert 开启');
+    this.assert(TechState.activityHandler !== null, 'BT66: 活动检测器已注册');
+    toggleSedentaryAlert();
+    this.assertEqual(TechState.sedentaryActive, false, 'BT67: toggleSedentaryAlert 关闭');
+    this.assert(TechState.activityHandler === null, 'BT68: 活动检测器已注销');
+
+    // BT69: dismissSedentary resets timer
+    TechState.lastActivityTime = 0;
+    dismissSedentary();
+    this.assert(TechState.lastActivityTime > 0, 'BT69: dismissSedentary 重置活动时间');
+
+    // BT70: Pomodoro Garden
+    this.assertEqual(TechState.gardenActive, false, 'BT70: 番茄花园初始为关闭');
+    toggleGarden();
+    this.assertEqual(TechState.gardenActive, true, 'BT71: toggleGarden 开启');
+    const treesBefore = TechState.gardenTrees;
+    plantTree();
+    this.assertEqual(TechState.gardenTrees, treesBefore + 1, 'BT72: plantTree 种树');
+    this.assert(document.getElementById('gardenContainer') !== null, 'BT73: 花园容器已创建');
+    toggleGarden();
+    this.assertEqual(TechState.gardenActive, false, 'BT74: toggleGarden 关闭');
+
+    // BT75: Eye Care
+    this.assertEqual(TechState.eyeCareActive, false, 'BT75: 护眼色温初始为关闭');
+    toggleEyeCare();
+    this.assertEqual(TechState.eyeCareActive, true, 'BT76: toggleEyeCare 开启');
+    toggleEyeCare();
+    this.assertEqual(TechState.eyeCareActive, false, 'BT77: toggleEyeCare 关闭');
+
+    // BT78: updateEyeCare doesn't crash
+    updateEyeCare();
+    this.assert(true, 'BT78: updateEyeCare 不崩溃');
+
+    // BT79: TechState new fields integrity
+    this.assert('neckYogaActive' in TechState, 'BT79: TechState 包含 neckYogaActive');
+    this.assert('breakSpaceActive' in TechState, 'BT80: TechState 包含 breakSpaceActive');
+    this.assert('waterReminderActive' in TechState, 'BT81: TechState 包含 waterReminderActive');
+    this.assert('sedentaryActive' in TechState, 'BT82: TechState 包含 sedentaryActive');
+    this.assert('gardenActive' in TechState, 'BT83: TechState 包含 gardenActive');
+    this.assert('eyeCareActive' in TechState, 'BT84: TechState 包含 eyeCareActive');
+
+    // BT85: Theme toggle
+    setTheme('light');
+    this.assert(document.documentElement.classList.contains('light'), 'BT85: setTheme(light) 添加light类');
+    this.assertEqual(TechState.theme, 'light', 'BT86: setTheme 保存主题状态');
+    setTheme('dark');
+    this.assert(!document.documentElement.classList.contains('light'), 'BT87: setTheme(dark) 移除light类');
+    this.assertEqual(TechState.theme, 'dark', 'BT88: setTheme 恢复暗色');
+
+    // BT89: Page activity tracking
+    this.assert(TechState.pageActiveInterval !== null, 'BT89: 页面活跃追踪已启动');
+    this.assert(TechState.pageActiveTime >= 0, 'BT90: 页面活跃时间非负');
+    this.assert(typeof TechState.isPageVisible === 'boolean', 'BT91: isPageVisible 是布尔值');
+
+    // BT92: exportData doesn't crash
+    exportData();
+    this.assert(true, 'BT92: exportData 不崩溃');
+
+    // BT93: updateFatigueLevel with badge
+    TechState.fatigueActive = true;
+    TechState.pageActiveTime = 0;
+    State.data.todayFocus = 0;
+    updateFatigueLevel();
+    this.assert(document.getElementById('fatigueBadge').classList.contains('level-0'), 'BT93: 0分钟疲劳等级为0');
+    TechState.pageActiveTime = 7200; // 2 hours
+    updateFatigueLevel();
+    this.assert(document.getElementById('fatigueBadge').classList.contains('level-2'), 'BT94: 120分钟疲劳等级为2');
+    TechState.pageActiveTime = 0;
+    TechState.fatigueActive = false;
+  },
+
+  showReport() {
+    // Remove existing report
+    const existing = document.getElementById('testReport');
+    if (existing) existing.remove();
+
+    const total = this.passed + this.failed;
+    const passRate = total > 0 ? Math.round(this.passed / total * 100) : 0;
+
+    const report = document.createElement('div');
+    report.id = 'testReport';
+    report.style.cssText = `
+      position:fixed;top:0;left:0;width:100%;height:100%;z-index:9999;
+      background:rgba(10,14,26,0.95);backdrop-filter:blur(20px);
+      display:flex;align-items:center;justify-content:center;padding:20px;
+      font-family:'Noto Sans SC',sans-serif;overflow-y:auto;
+    `;
+
+    const content = document.createElement('div');
+    content.style.cssText = `
+      background:var(--bg-secondary);border:1px solid var(--border-color);
+      border-radius:24px;padding:40px;max-width:700px;width:100%;
+      max-height:85vh;overflow-y:auto;
+    `;
+
+    const passColor = this.failed === 0 ? 'var(--accent-green)' : 'var(--accent-orange)';
+    const statusText = this.failed === 0 ? 'ALL PASSED' : `${this.failed} FAILED`;
+
+    let html = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+        <div>
+          <h2 style="font-size:24px;font-weight:900;color:var(--text-primary)">单元测试报告</h2>
+          <p style="font-size:13px;color:var(--text-secondary);margin-top:4px">CodeFuel 程序员加油站 · 自动化测试</p>
+        </div>
+        <button onclick="document.getElementById('testReport').remove()" style="
+          width:36px;height:36px;border-radius:50%;background:var(--bg-card);
+          border:1px solid var(--border-color);color:var(--text-secondary);
+          cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;
+        ">×</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px">
+        <div style="background:var(--bg-card);border-radius:12px;padding:16px;text-align:center">
+          <div style="font-size:28px;font-weight:900;font-family:'JetBrains Mono',monospace;color:var(--accent-green)">${this.passed}</div>
+          <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-top:4px">通过</div>
+        </div>
+        <div style="background:var(--bg-card);border-radius:12px;padding:16px;text-align:center">
+          <div style="font-size:28px;font-weight:900;font-family:'JetBrains Mono',monospace;color:var(--accent-red)">${this.failed}</div>
+          <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-top:4px">失败</div>
+        </div>
+        <div style="background:var(--bg-card);border-radius:12px;padding:16px;text-align:center">
+          <div style="font-size:28px;font-weight:900;font-family:'JetBrains Mono',monospace;color:var(--accent-cyan)">${total}</div>
+          <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-top:4px">总计</div>
+        </div>
+        <div style="background:var(--bg-card);border-radius:12px;padding:16px;text-align:center">
+          <div style="font-size:28px;font-weight:900;font-family:'JetBrains Mono',monospace;color:${passColor}">${passRate}%</div>
+          <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-top:4px">通过率</div>
+        </div>
+      </div>
+
+      <div style="background:rgba(0,230,138,0.05);border:1px solid ${passColor};border-radius:12px;padding:12px 20px;margin-bottom:20px;display:flex;align-items:center;gap:10px">
+        <div style="width:10px;height:10px;border-radius:50%;background:${passColor};flex-shrink:0"></div>
+        <span style="font-size:14px;font-weight:700;color:${passColor}">${statusText}</span>
+        <span style="font-size:12px;color:var(--text-muted);margin-left:auto;font-family:'JetBrains Mono',monospace">${new Date().toLocaleTimeString('zh-CN')}</span>
+      </div>
+    `;
+
+    // Group results by category
+    const categories = {
+      '计时器 Timer': [],
+      '通知 Notification': [],
+      '看板 Dashboard': [],
+      '放松 Relax': [],
+      'AI 建议': [],
+      '设置 Settings': [],
+      '数据 Data': [],
+      '边缘案例 Edge Cases': [],
+      '黑科技 Black Tech': []
+    };
+
+    this.results.forEach(r => {
+      let cat = '边缘案例 Edge Cases';
+      if (r.name.startsWith('BT')) cat = '黑科技 Black Tech';
+      else if (r.name.startsWith('T')) cat = '计时器 Timer';
+      else if (r.name.startsWith('N')) cat = '通知 Notification';
+      else if (r.name.startsWith('D')) cat = '看板 Dashboard';
+      else if (r.name.startsWith('R')) cat = '放松 Relax';
+      else if (r.name.startsWith('A')) cat = 'AI 建议';
+      else if (r.name.startsWith('S')) cat = '设置 Settings';
+      else if (r.name.startsWith('DT')) cat = '数据 Data';
+      categories[cat].push(r);
+    });
+
+    for (const [cat, tests] of Object.entries(categories)) {
+      if (tests.length === 0) continue;
+      const catPassed = tests.filter(t => t.pass).length;
+      const catColor = catPassed === tests.length ? 'var(--accent-green)' : 'var(--accent-orange)';
+
+      html += `<div style="margin-bottom:16px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <span style="font-size:13px;font-weight:700;color:var(--text-primary)">${cat}</span>
+          <span style="font-size:11px;color:${catColor};font-family:'JetBrains Mono',monospace">${catPassed}/${tests.length}</span>
+        </div>`;
+
+      tests.forEach(r => {
+        const icon = r.pass ? '✓' : '✗';
+        const color = r.pass ? 'var(--accent-green)' : 'var(--accent-red)';
+        html += `<div style="display:flex;align-items:flex-start;gap:8px;padding:6px 12px;border-radius:6px;background:${r.pass ? 'rgba(0,230,138,0.03)' : 'rgba(239,68,68,0.05)'};margin-bottom:2px">
+          <span style="color:${color};font-weight:700;font-size:13px;flex-shrink:0">${icon}</span>
+          <span style="font-size:12px;color:var(--text-secondary);flex:1">${r.name}</span>
+          ${r.detail ? `<span style="font-size:11px;color:var(--accent-red);font-family:'JetBrains Mono',monospace">${r.detail}</span>` : ''}
+        </div>`;
+      });
+
+      html += `</div>`;
+    }
+
+    content.innerHTML = html;
+    report.appendChild(content);
+    document.body.appendChild(report);
+
+    // Console output
+    console.log(`%c CodeFuel 单元测试完成 %c ${this.passed} 通过 / ${this.failed} 失败 / ${total} 总计`,
+      'background:#00e68a;color:#0a0e1a;padding:4px 12px;border-radius:4px 0 0 4px;font-weight:bold',
+      'background:#111827;color:#e2e8f0;padding:4px 12px;border-radius:0 4px 4px 0');
+    this.results.forEach(r => {
+      if (r.pass) console.log(`%c✓ ${r.name}`, 'color:#00e68a');
+      else console.log(`%c✗ ${r.name} ${r.detail || ''}`, 'color:#ef4444');
+    });
+  }
+};
+
+// ========== INIT ==========
+function initSettings() {
+  document.getElementById('setMode').value = State.timer.mode;
+  document.getElementById('setFocusMin').value = State.settings.focusMin;
+  document.getElementById('setFocusVal').textContent = State.settings.focusMin;
+  document.getElementById('setBreakMin').value = State.settings.breakMin;
+  document.getElementById('setBreakVal').textContent = State.settings.breakMin;
+  document.getElementById('setWater').classList.toggle('on', State.settings.water);
+  document.getElementById('setSedentary').classList.toggle('on', State.settings.sedentary);
+  document.getElementById('setFlexible').classList.toggle('on', State.settings.flexible);
+  document.getElementById('setSound').classList.toggle('on', State.settings.sound);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadData();
+  initSettings();
+  initTimer();
+  updateNavTimer();
+  updateDashboard();
+  updateAI();
+
+  // Ensure notification is hidden on load
+  hideBreakNotification();
+
+  // Load theme preference
+  const savedTheme = localStorage.getItem('codefuel_theme') || 'dark';
+  setTheme(savedTheme);
+
+  // Load language preference and apply i18n
+  currentLang = localStorage.getItem('codefuel_lang') || 'zh';
+  applyI18n();
+  // Update language button styles
+  const langZh = document.getElementById('langZhBtn');
+  const langEn = document.getElementById('langEnBtn');
+  if (langZh && langEn) {
+    const activeStyle = 'padding:6px 16px;border-radius:100px;font-size:12px;cursor:pointer;border:1px solid var(--accent-green);background:rgba(0,230,138,0.08);color:var(--accent-green);font-family:inherit;font-weight:600';
+    const inactiveStyle = 'padding:6px 16px;border-radius:100px;font-size:12px;cursor:pointer;border:1px solid var(--border-color);background:transparent;color:var(--text-secondary);font-family:inherit;font-weight:600';
+    if (currentLang === 'en') { langZh.style.cssText = inactiveStyle; langEn.style.cssText = activeStyle; }
+    else { langZh.style.cssText = activeStyle; langEn.style.cssText = inactiveStyle; }
+  }
+
+  // Start real-time page activity tracking (for fatigue system)
+  startPageActivityTracking();
+  
+  // Nav links
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.addEventListener('click', e => { e.preventDefault(); switchView(a.dataset.view); });
+  });
+  
+  // Timer controls
+  document.getElementById('startBtn').addEventListener('click', toggleTimer);
+  document.getElementById('resetBtn').addEventListener('click', resetTimer);
+  document.getElementById('skipBtn').addEventListener('click', skipTimer);
+  
+  // Break notification buttons (use addEventListener, not onclick)
+  const btnAccept = document.getElementById('btnAcceptBreak');
+  const btnSkip = document.getElementById('btnSkipBreak');
+  const btnClose = document.getElementById('btnCloseBreak');
+  if (btnAccept) btnAccept.addEventListener('click', acceptBreak);
+  if (btnSkip) btnSkip.addEventListener('click', skipBreak);
+  if (btnClose) btnClose.addEventListener('click', hideBreakNotification);
+  
+  // Mode tabs
+  document.querySelectorAll('.timer-mode-tab').forEach(t => {
+    t.addEventListener('click', () => setMode(t.dataset.mode));
+  });
+  
+  // Settings
+  document.getElementById('setMode').addEventListener('change', e => {
+    State.timer.mode = e.target.value;
+    setMode(e.target.value);
+    saveSettings();
+  });
+  document.getElementById('setFocusMin').addEventListener('input', e => {
+    document.getElementById('setFocusVal').textContent = e.target.value;
+    State.settings.focusMin = parseInt(e.target.value);
+    if (!State.timer.isRunning) initTimer();
+    saveSettings();
+  });
+  document.getElementById('setBreakMin').addEventListener('input', e => {
+    document.getElementById('setBreakVal').textContent = e.target.value;
+    State.settings.breakMin = parseInt(e.target.value);
+    saveSettings();
+  });
+  
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    if (e.code === 'Space') { e.preventDefault(); toggleTimer(); }
+    if (e.code === 'KeyR') resetTimer();
+    if (e.code === 'Escape') closeRelax();
+    if (e.code === 'KeyT' && e.shiftKey) { e.preventDefault(); TestRunner.run(); }
+  });
+
+  // Auto-run tests if ?test=1 in URL
+  if (new URLSearchParams(window.location.search).get('test') === '1') {
+    setTimeout(() => TestRunner.run(), 500);
+  }
+  
+  // Water reminder
+  setInterval(() => {
+    if (State.settings.water && State.timer.isRunning && !State.timer.isBreak) {
+      const lastWater = State.data.timeline.filter(t => t.type === 'break').length;
+      if (State.data.todayFocus > 0 && State.data.todayFocus % 30 === 0 && State.data.waterCount < 8) {
+        showToast('💧 该喝水了！今日已饮 ' + State.data.waterCount + ' 杯');
+      }
+    }
+  }, 60000);
+});
+</script>
+</body>
+</html>

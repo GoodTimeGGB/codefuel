@@ -1,0 +1,43 @@
+CodeFuel — Demo 链接说明
+========================
+
+一、GitHub 仓库（源码 + 文档）
+   https://github.com/GoodTimeGGB/codefuel
+
+二、GitHub Release（下载插件包）
+   https://github.com/GoodTimeGGB/codefuel/releases/tag/v1.0.0
+
+三、本地运行 Demo
+
+   方式 1：直接打开
+   - 双击 codefuel.html 即可在浏览器中使用全部功能
+
+   方式 2：启动本地服务器
+   - 命令行执行：python -m http.server 8090
+   - 浏览器访问：http://localhost:8090/codefuel.html
+
+四、运行单元测试
+   - 浏览器访问：http://localhost:8090/codefuel.html?test=1
+   - 或在页面中按 Shift + T
+   - 共 225 个测试，100% 通过率
+
+五、安装浏览器插件
+   - 下载 codefuel-extension-v1.0.0.zip 并解压
+   - Chrome：地址栏输入 chrome://extensions/ → 开启开发者模式 → 加载已解压的扩展程序
+   - Edge：地址栏输入 edge://extensions/ → 开启开发者模式 → 加载已解压的扩展程序
+
+六、截图说明
+   - screenshots/ 目录包含 6 张核心页面截图
+   - 01-timer.png    — 智能计时器
+   - 02-dashboard.png — 健康看板
+   - 03-relax.png    — 6 套放松课程
+   - 04-ai.png       — AI 健康建议
+   - 05-tech.png     — 黑科技实验室（11 项功能）
+   - 06-settings.png — 设置页面
+
+七、技术信息
+   - 技术栈：纯原生 HTML + CSS + JavaScript，零依赖
+   - 数据存储：localStorage（完全离线）
+   - 单元测试：225 个，自研 TestRunner 框架
+   - 代码行数：8,966 行
+   - 开发工具：TRAE AI IDE（VibeCoding）

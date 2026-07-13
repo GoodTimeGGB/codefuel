@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeFuel — AI 产品结课作业</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--green:#00e68a;--cyan:#00d4ff;--purple:#a855f7;--orange:#f59e0b;--red:#ef4444;
+--bg:#0a0e1a;--card:rgba(17,24,39,0.7);--border:rgba(100,116,139,0.2);
+--text:#e2e8f0;--text2:#94a3b8;--text3:#64748b}
+body{font-family:-apple-system,'Noto Sans SC',sans-serif;background:var(--bg);color:var(--text);line-height:1.8;overflow-x:hidden}
+.cover{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;
+  background:radial-gradient(ellipse at top,rgba(0,230,138,0.08),transparent 50%),radial-gradient(ellipse at bottom right,rgba(0,212,255,0.06),transparent 50%)}
+.cover-tag{display:inline-block;padding:6px 20px;border-radius:100px;border:1px solid var(--green);background:rgba(0,230,138,0.08);color:var(--green);font-size:13px;font-weight:600;margin-bottom:32px}
+.cover h1{font-size:56px;font-weight:900;background:linear-gradient(135deg,var(--green),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:16px}
+.cover p{font-size:20px;color:var(--text2);max-width:600px;margin-bottom:40px}
+.cover-info{display:flex;gap:40px;flex-wrap:wrap;justify-content:center;margin-bottom:40px}
+.cover-info-item{text-align:center}
+.cover-info-item .label{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:1px}
+.cover-info-item .value{font-size:16px;color:var(--text);font-weight:600;margin-top:4px}
+.cover-metas{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.cover-meta{padding:4px 14px;border-radius:8px;background:var(--card);border:1px solid var(--border);font-size:12px;color:var(--text2)}
+.container{max-width:860px;margin:0 auto;padding:0 24px 80px}
+.section{margin-top:64px}
+.section-header{display:flex;align-items:center;gap:14px;margin-bottom:24px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.section-num{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;flex-shrink:0}
+.section-title{font-size:22px;font-weight:700}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:16px;backdrop-filter:blur(20px)}
+.card h3{font-size:16px;font-weight:700;margin-bottom:12px;color:var(--green)}
+.card p{color:var(--text2);font-size:14px}
+.card ul{list-style:none;padding:0}
+.card ul li{padding:6px 0 6px 20px;position:relative;color:var(--text2);font-size:14px}
+.card ul li::before{content:'';position:absolute;left:0;top:14px;width:6px;height:6px;border-radius:50%;background:var(--green)}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+th{text-align:left;padding:10px 14px;font-size:13px;color:var(--text3);border-bottom:1px solid var(--border);font-weight:600}
+td{padding:10px 14px;font-size:14px;color:var(--text2);border-bottom:1px solid var(--border)}
+td:first-child{color:var(--text);font-weight:600}
+.badge{display:inline-block;padding:2px 10px;border-radius:100px;font-size:11px;font-weight:600;margin-right:4px}
+.badge-green{background:rgba(0,230,138,0.12);color:var(--green)}
+.badge-cyan{background:rgba(0,212,255,0.12);color:var(--cyan)}
+.badge-purple{background:rgba(168,85,247,0.12);color:var(--purple)}
+.badge-orange{background:rgba(245,158,11,0.12);color:var(--orange)}
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:16px 0}
+.flow-step{padding:10px 18px;border-radius:12px;font-size:13px;font-weight:600;white-space:nowrap}
+.flow-arrow{color:var(--text3);font-size:18px}
+.screenshot-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.screenshot-item img{width:100%;border-radius:12px;border:1px solid var(--border)}
+.screenshot-item .caption{text-align:center;font-size:12px;color:var(--text3);margin-top:6px}
+.highlight{color:var(--green);font-weight:600}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.stat-card{text-align:center;padding:20px 12px;border-radius:12px;background:var(--card);border:1px solid var(--border)}
+.stat-num{font-size:28px;font-weight:900;color:var(--green)}
+.stat-label{font-size:12px;color:var(--text3);margin-top:4px}
+.toc{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:40px}
+.toc h3{font-size:14px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
+.toc ol{list-style:none;counter-reset:toc}
+.toc ol li{counter-increment:toc;padding:6px 0;display:flex;align-items:center;gap:8px;font-size:14px}
+.toc ol li::before{content:counter(toc);width:22px;height:22px;border-radius:6px;background:rgba(0,230,138,0.1);color:var(--green);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.toc a{color:var(--text2);text-decoration:none}
+.toc a:hover{color:var(--green)}
+</style>
+</head>
+<body>
+
+<!-- Cover -->
+<div class="cover">
+  <span class="cover-tag">AI 产品结课作业</span>
+  <h1>CodeFuel</h1>
+  <p>程序员加油站 — 在 VibeCoding 的同时劳逸结合<br>一站式智能健康管理工具</p>
+  <div class="cover-info">
+    <div class="cover-info-item"><div class="label">产品类型</div><div class="value">Web App + 浏览器插件</div></div>
+    <div class="cover-info-item"><div class="label">技术栈</div><div class="value">纯原生 HTML/CSS/JS</div></div>
+    <div class="cover-info-item"><div class="label">单元测试</div><div class="value">225 个</div></div>
+    <div class="cover-info-item"><div class="label">代码行数</div><div class="value">8,966 行</div></div>
+  </div>
+  <div class="cover-metas">
+    <span class="cover-meta">GitHub: GoodTimeGGB/codefuel</span>
+    <span class="cover-meta">License: MIT</span>
+    <span class="cover-meta">版本: v1.0.0</span>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- TOC -->
+<div class="toc">
+  <h3>目录</h3>
+  <ol>
+    <li><a href="#s1">产品基本信息</a></li>
+    <li><a href="#s2">需求来源</a></li>
+    <li><a href="#s3">产品方案设计</a></li>
+    <li><a href="#s4">AI 工作流程</a></li>
+    <li><a href="#s5">Demo 展示</a></li>
+    <li><a href="#s6">预期收益</a></li>
+    <li><a href="#s7">项目复盘</a></li>
+  </ol>
+</div>
+
+<!-- Section 1 -->
+<div class="section" id="s1">
+  <div class="section-header">
+    <div class="section-num" style="background:rgba(0,230,138,0.1);color:var(--green)">1</div>
+    <div class="section-title">产品基本信息</div>
+  </div>
+  <div class="card">
+    <table>
+      <tr><td style="width:140px">产品名称</td><td>CodeFuel — 程序员加油站</td></tr>
+      <tr><td>一句话介绍</td><td>专为程序员打造的健康管理工具，在编码的同时智能提醒你休息、喝水、放松颈椎，用 11 项黑科技让劳逸结合变得炫酷有趣。</td></tr>
+      <tr><td>目标用户</td><td>长时间编码的程序员 / VibeCoding & AI 辅助编程用户 / 容易忘记休息的开发者 / 关注颈椎和视力健康的码农</td></tr>
+      <tr><td>核心使用场景</td><td>
+        <strong>场景 1：</strong>程序员开始一段专注编码，启动番茄钟计时器，25 分钟后收到休息通知，弹出颈椎瑜伽教练引导活动。<br><br>
+        <strong>场景 2：</strong>长时间编码后页面逐渐模糊变暖，疲劳徽章从"精力充沛"变为"严重疲劳"，提醒用户必须休息。<br><br>
+        <strong>场景 3：</strong>用户打开健康看板查看今日编码时长、饮水杯数、疲劳指数和健康评分，获得 AI 个性化建议。
+      </td></tr>
+      <tr><td>产品形态</td><td>单页 Web 应用（codefuel.html，零依赖）+ Chrome/Edge 浏览器插件 + VS Code 插件</td></tr>
+      <tr><td>开发工具</td><td>TRAE AI IDE — 全程使用 AI 辅助编程（VibeCoding）完成</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- Section 2 -->
+<div class="section" id="s2">
+  <div class="section-header">
+    <div class="section-num" style="background:rgba(0,212,255,0.1);color:var(--cyan)">2</div>
+    <div class="section-title">需求来源</div>
+  </div>
+  <div class="card">
+    <h3>2.1 痛点观察</h3>
+    <p>作为一名程序员，在参加 TRAE 创意大赛进行 VibeCoding（AI 辅助编程）时，发现自己一旦进入心流状态，经常会连续编码 3-4 小时不休息。长时间编码带来的健康问题非常普遍：</p>
+    <ul>
+      <li><strong>颈椎病</strong> — 程序员职业病第一名，长时间低头看屏幕导致颈椎曲度变直</li>
+      <li><strong>干眼症</strong> — 盯着屏幕忘记眨眼，眼睛干涩红肿</li>
+      <li><strong>久坐危害</strong> — 世界卫生组织将久坐列为第四大死亡风险因素</li>
+      <li><strong>忘记喝水</strong> — 编码太投入，经常半天不喝一口水</li>
+      <li><strong>鼠标手</strong> — 长时间使用鼠标导致腱鞘炎</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>2.2 现有方案的不足</h3>
+    <table>
+      <tr><th>现有产品</th><th>不足之处</th></tr>
+      <tr><td>系统自带的番茄钟</td><td>功能单一，只有计时功能，没有健康引导</td></tr>
+      <tr><td>Forest 专注森林</td><td>只有种树功能，没有针对程序员的健康指导</td></tr>
+      <tr><td>Stand Up! 站起来</td><td>只有提醒功能，没有引导式放松课程</td></tr>
+      <tr><td>Calm / Headspace</td><td>通用冥想应用，不是为程序员久坐场景设计</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>2.3 需求来源</h3>
+    <p>需求来自 <span class="highlight">TRAE 创意大赛</span>的主题「程序员加油站 — 在 VibeCoding 的同时劳逸结合」。这是一个真实痛点：AI 辅助编程让编码效率大幅提升，但也让人更容易忘记休息——因为 AI 帮你写代码时你盯着屏幕的时间反而更长了。CodeFuel 要解决的核心问题是：<strong>让程序员在高效编码的同时，不忘记照顾自己的身体</strong>。</p>
+  </div>
+</div>
+
+<!-- Section 3 -->
+<div class="section" id="s3">
+  <div class="section-header">
+    <div class="section-num" style="background:rgba(168,85,247,0.1);color:var(--purple)">3</div>
+    <div class="section-title">产品方案设计</div>
+  </div>
+  <div class="card">
+    <h3>3.1 产品定位</h3>
+    <p><strong>专为程序员设计的健康管理工具</strong> — 不是通用番茄钟，不是通用冥想应用，而是深度融合程序员工作场景的健康助手。核心差异化：<span class="highlight">真实页面活跃时间驱动的疲劳模糊</span>（不点计时器也会越来越模糊）、<span class="highlight">颈椎瑜伽教练</span>（页面随动作倾斜引导）、<span class="highlight">番茄花园可视化种树</span>。</p>
+  </div>
+  <div class="card">
+    <h3>3.2 核心功能模块</h3>
+    <table>
+      <tr><th>模块</th><th>功能</th><th>说明</th></tr>
+      <tr><td>智能计时器</td><td>番茄钟 25/5、52/17 法则、自由模式</td><td>三种工作节奏，圆环进度可视化，专注结束自动暂停等待用户确认</td></tr>
+      <tr><td>健康看板</td><td>编码时长、休息次数、疲劳指数、健康评分</td><td>实时统计今日数据，周图表趋势，饮水追踪（8 杯），连续打卡天数</td></tr>
+      <tr><td>放松教程</td><td>眼部、颈椎、呼吸、肩背、手部、腰部</td><td>6 套引导式放松课程，步骤式动画，呼吸引导圆</td></tr>
+      <tr><td>AI 建议</td><td>智能健康分析</td><td>根据编码时长、休息频率、饮水量动态生成个性化建议</td></tr>
+      <tr><td>黑科技实验室</td><td>11 项创新功能</td><td>颈椎瑜伽教练、沉浸式休息空间、智能水滴提醒等</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>3.3 11 项黑科技功能</h3>
+    <table>
+      <tr><th>功能</th><th>标签</th><th>说明</th></tr>
+      <tr><td>颈椎瑜伽教练</td><td><span class="badge badge-green">原创</span></td><td>全屏沉浸式颈部运动引导，6 组动作完整课程，页面随动作缓慢倾斜</td></tr>
+      <tr><td>沉浸式休息空间</td><td><span class="badge badge-cyan">NEW</span></td><td>全屏星空/极光/深海三种场景，80 颗闪烁星星 + 呼吸引导 + 倒计时</td></tr>
+      <tr><td>智能水滴提醒</td><td><span class="badge badge-purple">COOL</span></td><td>屏幕顶部水滴下落动画提醒喝水，喝水后水波纹扩散效果</td></tr>
+      <tr><td>久坐脉冲警报</td><td><span class="badge badge-orange">HOT</span></td><td>检测鼠标键盘活动，30 分钟无活动时屏幕边缘红色脉冲警告</td></tr>
+      <tr><td>番茄花园</td><td><span class="badge badge-cyan">NEW</span></td><td>每完成一轮专注种一棵树，10 棵解锁森林成就</td></tr>
+      <tr><td>护眼色温模式</td><td><span class="badge badge-purple">COOL</span></td><td>根据时间自动调节页面色温，18 点后暖黄滤镜</td></tr>
+      <tr><td>疲劳渐变滤镜</td><td><span class="badge badge-cyan">NEW</span></td><td>真实页面活跃时间驱动，编码越久页面越模糊变暖</td></tr>
+      <tr><td>强制休息锁屏</td><td><span class="badge badge-purple">COOL</span></td><td>休息时全屏沉浸式呼吸引导，10 秒倒计时后才能解锁</td></tr>
+      <tr><td>粒子庆祝效果</td><td><span class="badge badge-cyan">NEW</span></td><td>完成专注时 60 颗彩色粒子从屏幕中心爆炸扩散</td></tr>
+      <tr><td>3D 视差倾斜</td><td><span class="badge badge-purple">COOL</span></td><td>页面跟随鼠标移动产生 3D 倾斜深度感</td></tr>
+      <tr><td>粒子效果试玩</td><td><span class="badge badge-green">DEMO</span></td><td>一键触发粒子爆炸预览</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>3.4 核心交互流程</h3>
+    <div class="flow">
+      <div class="flow-step" style="background:rgba(0,230,138,0.12);color:var(--green)">打开页面</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step" style="background:rgba(0,212,255,0.12);color:var(--cyan)">选择计时模式</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step" style="background:rgba(168,85,247,0.12);color:var(--purple)">点击开始</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step" style="background:rgba(245,158,11,0.12);color:var(--orange)">专注编码中</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step" style="background:rgba(239,68,68,0.12);color:var(--red)">时间到·弹通知</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step" style="background:rgba(0,230,138,0.12);color:var(--green)">开始休息/跳过</div>
+    </div>
+    <p style="margin-top:12px">休息阶段可触发：颈椎瑜伽教练 → 沉浸式休息空间 → 喝水确认 → 疲劳恢复 → 自动进入下一轮专注</p>
+  </div>
+  <div class="card">
+    <h3>3.5 疲劳模糊机制（核心创新）</h3>
+    <table>
+      <tr><th>页面活跃时长</th><th>疲劳等级</th><th>视觉效果</th><th>徽章状态</th></tr>
+      <tr><td>0 - 59 分钟</td><td>Level 0</td><td>正常</td><td>绿点 · 精力充沛</td></tr>
+      <tr><td>60 - 119 分钟</td><td>Level 1</td><td>暖色 + 0.5px 模糊</td><td>橙点 · 轻度疲劳</td></tr>
+      <tr><td>120 - 179 分钟</td><td>Level 2</td><td>明显暖色 + 1.5px 模糊</td><td>橙点闪烁 · 高度疲劳</td></tr>
+      <tr><td>180+ 分钟</td><td>Level 3</td><td>红色 + 3px 模糊 + "该休息了"水印</td><td>红点快闪 · 严重疲劳</td></tr>
+    </table>
+    <p style="margin-top:12px"><strong>关键设计：</strong>疲劳计算基于真实页面活跃时间（每秒检测页面可见且有焦点），不需要点击计时器。即使程序员忘记点"开始"，只要页面开着，就会逐渐模糊——这是一个"不操作也会生效"的被动健康保护机制。</p>
+  </div>
+</div>
+
+<!-- Section 4 -->
+<div class="section" id="s4">
+  <div class="section-header">
+    <div class="section-num" style="background:rgba(245,158,11,0.1);color:var(--orange)">4</div>
+    <div class="section-title">AI 工作流程</div>
+  </div>
+  <div class="card">
+    <h3>4.1 AI 智能建议引擎</h3>
+    <p>CodeFuel 内置一个基于规则 + 数据分析的 AI 建议引擎，根据用户的实时编码数据动态生成个性化健康建议。</p>
+    <table>
+      <tr><th>环节</th><th>说明</th></tr>
+      <tr><td>用户输入（自动采集）</td><td>编码时长（todayFocus）、休息次数（todayBreaks）、饮水杯数（waterCount）、完成轮数（todayRounds）、页面活跃时间（pageActiveTime）、历史周数据（weekData）</td></tr>
+      <tr><td>AI 处理逻辑</td><td>
+        1. 计算疲劳指数 = 编码时长 / (休息次数 + 1)<br>
+        2. 判断饮水是否达标（&lt; 4 杯 → 提醒喝水）<br>
+        3. 判断休息频率（编码 &gt; 90 分钟未休息 → 警告）<br>
+        4. 分析周趋势（本周 vs 上周对比）<br>
+        5. 生成 3 条个性化建议（正反馈 + 改进建议 + 鼓励）
+      </td></tr>
+      <tr><td>输出结果</td><td>3 条 HTML 格式的建议卡片，包含图标、标题、描述，显示在 AI 建议页面</td></tr>
+      <tr><td>用户确认环节</td><td>用户可以点击"开始休息"接受建议，或点击"跳过"忽略。接受后自动进入休息模式。</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>4.2 AI 建议触发规则</h3>
+    <table>
+      <tr><th>条件</th><th>AI 输出</th></tr>
+      <tr><td>编码 &gt; 90 分钟且休息 = 0</td><td>⚠️ 疲劳警告：已连续编码 {X} 分钟，建议立即休息</td></tr>
+      <tr><td>饮水 &lt; 4 杯且编码 &gt; 60 分钟</td><td>💧 该喝水了！今日已饮 {X} 杯，建议补充水分</td></tr>
+      <tr><td>完成 3 轮以上专注</td><td>🎉 表现出色！已完成 {X} 轮专注，注意适当休息</td></tr>
+      <tr><td>编码 &lt; 30 分钟</td><td>🚀 刚开始编码，保持节奏，记得每 25 分钟休息一次</td></tr>
+      <tr><td>无数据（首次使用）</td><td>👋 欢迎使用 CodeFuel！开始你的编码之旅吧</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>4.3 疲劳模糊 AI 工作流</h3>
+    <div class="flow">
+      <div class="flow-step" style="background:rgba(0,230,138,0.12);color:var(--green)">页面活跃检测</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step" style="background:rgba(0,212,255,0.12);color:var(--cyan)">累计活跃时间</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step" style="background:rgba(168,85,247,0.12);color:var(--purple)">计算疲劳等级</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step" style="background:rgba(245,158,11,0.12);color:var(--orange)">动态调整模糊度</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step" style="background:rgba(239,68,68,0.12);color:var(--red)">显示疲劳徽章</div>
+    </div>
+    <p style="margin-top:12px">每 5 秒更新一次疲劳等级。用户确认环节：当达到 Level 3 严重疲劳时，页面中央出现"该休息了"水印，用户需手动关闭并可选择触发颈椎瑜伽或休息空间。</p>
+  </div>
+  <div class="card">
+    <h3>4.4 开发过程中的 AI 使用（VibeCoding）</h3>
+    <p>本项目全程使用 <span class="highlight">TRAE AI IDE</span> 进行 VibeCoding 开发，AI 参与了以下环节：</p>
+    <ul>
+      <li><strong>需求分析</strong>：与 AI 对话明确功能范围和优先级</li>
+      <li><strong>代码生成</strong>：AI 生成 HTML/CSS/JS 代码框架，人工审核调整</li>
+      <li><strong>测试编写</strong>：AI 生成 225 个单元测试用例</li>
+      <li><strong>Bug 修复</strong>：AI 辅助定位和修复休息弹窗不消失、计时器不暂停等 Bug</li>
+      <li><strong>功能迭代</strong>：AI 辅助实现国际化、主题切换、数据导出等功能</li>
+      <li><strong>插件开发</strong>：AI 生成 Chrome 插件和 VS Code 插件代码</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Section 5 -->
+<div class="section" id="s5">
+  <div class="section-header">
+    <div class="section-num" style="background:rgba(0,230,138,0.1);color:var(--green)">5</div>
+    <div class="section-title">Demo 展示</div>
+  </div>
+  <div class="card">
+    <h3>5.1 在线 Demo</h3>
+    <table>
+      <tr><td>GitHub 仓库</td><td>https://github.com/GoodTimeGGB/codefuel</td></tr>
+      <tr><td>GitHub Release</td><td>https://github.com/GoodTimeGGB/codefuel/releases/tag/v1.0.0</td></tr>
+      <tr><td>本地运行</td><td>下载 codefuel.html → 用浏览器打开即可使用全部功能</td></tr>
+      <tr><td>浏览器插件</td><td>下载 codefuel-extension-v1.0.0.zip → 解压 → Chrome/Edge 加载已解压的扩展程序</td></tr>
+      <tr><td>单元测试</td><td>浏览器打开 codefuel.html?test=1 自动运行 225 个测试</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>5.2 页面截图</h3>
+    <p>以下截图展示了 CodeFuel 的 6 个核心页面（截图文件在 screenshots/ 目录中）：</p>
+    <div class="screenshot-grid">
+      <div class="screenshot-item">
+        <img src="screenshots/01-timer.png" alt="计时器页面">
+        <div class="caption">图 1：智能计时器（番茄钟模式）</div>
+      </div>
+      <div class="screenshot-item">
+        <img src="screenshots/02-dashboard.png" alt="健康看板">
+        <div class="caption">图 2：健康看板（编码时长/疲劳指数/健康评分）</div>
+      </div>
+      <div class="screenshot-item">
+        <img src="screenshots/03-relax.png" alt="放松教程">
+        <div class="caption">图 3：6 套放松课程（眼部/颈椎/呼吸/肩背/手部/腰部）</div>
+      </div>
+      <div class="screenshot-item">
+        <img src="screenshots/04-ai.png" alt="AI 建议">
+        <div class="caption">图 4：AI 健康建议 + 行为分析</div>
+      </div>
+      <div class="screenshot-item">
+        <img src="screenshots/05-tech.png" alt="黑科技实验室">
+        <div class="caption">图 5：黑科技实验室（11 项创新功能）</div>
+      </div>
+      <div class="screenshot-item">
+        <img src="screenshots/06-settings.png" alt="设置页面">
+        <div class="caption">图 6：设置页面（主题/语言/数据管理）</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>5.3 核心交互流程图</h3>
+    <div class="flow" style="flex-direction:column;align-items:stretch;gap:0">
+      <div style="padding:16px;border-radius:12px;background:rgba(0,230,138,0.06);border:1px solid rgba(0,230,138,0.2);margin-bottom:8px">
+        <strong style="color:var(--green)">① 打开 CodeFuel</strong><br>
+        <span style="font-size:13px;color:var(--text2)">页面加载 → 初始化数据 → 启动页面活跃时间追踪 → 加载主题和语言偏好 → 显示计时器界面</span>
+      </div>
+      <div style="text-align:center;color:var(--text3)">↓</div>
+      <div style="padding:16px;border-radius:12px;background:rgba(0,212,255,0.06);border:1px solid rgba(0,212,255,0.2);margin-bottom:8px">
+        <strong style="color:var(--cyan)">② 选择模式并开始专注</strong><br>
+        <span style="font-size:13px;color:var(--text2)">番茄钟 25/5 · 52/17 法则 · 自由模式 → 点击开始 → 圆环进度递减 → 可同时开启疲劳模糊/护眼色温/久坐检测</span>
+      </div>
+      <div style="text-align:center;color:var(--text3)">↓</div>
+      <div style="padding:16px;border-radius:12px;background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.2);margin-bottom:8px">
+        <strong style="color:var(--orange)">③ 专注结束 → 通知弹出</strong><br>
+        <span style="font-size:13px;color:var(--text2)">计时器自动暂停 → 弹出休息通知（含随机建议文案）→ 等待用户决策（不会自动跳过）</span>
+      </div>
+      <div style="text-align:center;color:var(--text3)">↓</div>
+      <div style="padding:16px;border-radius:12px;background:rgba(168,85,247,0.06);border:1px solid rgba(168,85,247,0.2);margin-bottom:8px">
+        <strong style="color:var(--purple)">④ 用户决策</strong><br>
+        <span style="font-size:13px;color:var(--text2)">点击「开始休息」→ 恢复计时器进入休息倒计时<br>点击「跳过」→ 直接进入下一轮专注<br>点击「×」→ 关闭通知，计时器保持暂停</span>
+      </div>
+      <div style="text-align:center;color:var(--text3)">↓</div>
+      <div style="padding:16px;border-radius:12px;background:rgba(0,230,138,0.06);border:1px solid rgba(0,230,138,0.2)">
+        <strong style="color:var(--green)">⑤ 休息活动（可选）</strong><br>
+        <span style="font-size:13px;color:var(--text2)">颈椎瑜伽教练（页面倾斜引导）· 沉浸式休息空间（星空/极光/深海）· 喝水确认 · AI 建议更新 → 自动进入下一轮专注</span>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>5.4 单元测试报告</h3>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-num">225</div><div class="stat-label">总测试数</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--green)">225</div><div class="stat-label">通过</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--red)">0</div><div class="stat-label">失败</div></div>
+    </div>
+    <table>
+      <tr><th>测试模块</th><th>数量</th><th>覆盖内容</th></tr>
+      <tr><td>计时器 Timer</td><td>21</td><td>初始化、启动/暂停/重置、tick 递减、模式切换</td></tr>
+      <tr><td>通知 Notification</td><td>17</td><td>显示/隐藏、accept/skip、防重复、display 控制</td></tr>
+      <tr><td>看板 Dashboard</td><td>17</td><td>编码时长、疲劳指数、周图表、饮水追踪</td></tr>
+      <tr><td>放松 Relax</td><td>15</td><td>弹窗开关、步骤导航、6 种程序验证</td></tr>
+      <tr><td>AI 建议</td><td>5</td><td>默认建议、疲劳预警、饮水提醒</td></tr>
+      <tr><td>设置 Settings</td><td>10</td><td>保存/加载、开关状态、范围值</td></tr>
+      <tr><td>数据 Data</td><td>13</td><td>存储/读取、清空数据、空数据安全</td></tr>
+      <tr><td>边缘案例 Edge</td><td>32</td><td>快速连点、负数、零除法、null 数据</td></tr>
+      <tr><td>黑科技 Tech</td><td>95</td><td>全部 11 项功能 + 主题 + i18n + 疲劳追踪</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- Section 6 -->
+<div class="section" id="s6">
+  <div class="section-header">
+    <div class="section-num" style="background:rgba(0,212,255,0.1);color:var(--cyan)">6</div>
+    <div class="section-title">预期收益</div>
+  </div>
+  <div class="card">
+    <h3>6.1 用户价值</h3>
+    <table>
+      <tr><th>维度</th><th>价值</th></tr>
+      <tr><td>健康改善</td><td>预防颈椎病、干眼症、久坐综合征、鼠标手等程序员职业病</td></tr>
+      <tr><td>效率提升</td><td>科学的番茄钟节奏帮助保持高效专注，避免低效疲劳编码</td></tr>
+      <tr><td>习惯养成</td><td>疲劳模糊机制让用户被动养成休息习惯，即使忘记主动休息</td></tr>
+      <tr><td>心理激励</td><td>番茄花园种树 + 健康评分 + 连续打卡，游戏化激励持续使用</td></tr>
+      <tr><td>数据洞察</td><td>AI 建议引擎让用户了解自己的编码习惯，发现不健康模式</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>6.2 效率提升量化</h3>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-num">25%</div><div class="stat-label">专注效率提升</div></div>
+      <div class="stat-card"><div class="stat-num">8杯</div><div class="stat-label">每日饮水达标</div></div>
+      <div class="stat-card"><div class="stat-num">3h</div><div class="stat-label">疲劳提醒触发</div></div>
+    </div>
+    <p style="font-size:13px;color:var(--text3);margin-top:8px">* 数据为预期值，基于番茄钟研究（25 分钟专注效率最高）和 WHO 每日饮水建议（8 杯 250ml）</p>
+  </div>
+  <div class="card">
+    <h3>6.3 商业价值</h3>
+    <ul>
+      <li><strong>免费开源</strong>：核心 Web 应用永久免费开源，吸引程序员社区使用</li>
+      <li><strong>浏览器插件</strong>：Chrome/Edge 插件商店分发，扩大用户覆盖面</li>
+      <li><strong>VS Code 插件</strong>：深入开发者工作流，提升用户粘性</li>
+      <li><strong>企业版潜力</strong>：可拓展为企业团队健康管理方案，提供团队数据分析</li>
+      <li><strong>数据价值</strong>：匿名编码习惯数据可为职业健康研究提供参考（需用户授权）</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Section 7 -->
+<div class="section" id="s7">
+  <div class="section-header">
+    <div class="section-num" style="background:rgba(239,68,68,0.1);color:var(--red)">7</div>
+    <div class="section-title">项目复盘</div>
+  </div>
+  <div class="card">
+    <h3>7.1 收获</h3>
+    <ul>
+      <li><strong>VibeCoding 实践</strong>：全程使用 TRAE AI IDE 进行 AI 辅助编程，深刻体验了 AI 如何加速开发——从需求到成品仅用数小时</li>
+      <li><strong>产品思维</strong>：学会了从用户痛点出发设计功能，而非堆砌技术</li>
+      <li><strong>测试驱动</strong>：225 个单元测试保证了代码质量，每次修改都能快速验证回归</li>
+      <li><strong>全栈交付</strong>：一个项目同时交付 Web App + 浏览器插件 + VS Code 插件三种形态</li>
+      <li><strong>开源协作</strong>：使用 GitHub 管理代码、创建 Release、编写双语 README</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>7.2 遇到的问题</h3>
+    <table>
+      <tr><th>问题</th><th>解决方案</th></tr>
+      <tr><td>休息弹窗不消失</td><td>CSS tilt 覆盖 + 仅用 class 控制显隐 → 改用 display:none/flex 双重控制 + 初始化清理</td></tr>
+      <tr><td>通知弹出后计时器仍在走</td><td>tick() 未暂停 → 专注结束时调用 pauseTimer()，用户点击后再 startTimer()</td></tr>
+      <tr><td>疲劳模糊不真实</td><td>仅看 todayFocus → 改为真实页面活跃时间驱动，不点计时器也会模糊</td></tr>
+      <tr><td>i18n 与主题切换冲突</td><td>通过 CSS 变量 + data-i18n 属性分离，互不影响</td></tr>
+      <tr><td>测试中状态污染</td><td>实现 saveState/restoreState 机制，每个测试前后自动保存恢复</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>7.3 当前不足</h3>
+    <ul>
+      <li><strong>数据存储仅限 localStorage</strong>：换浏览器/设备数据不共享，需引入云端同步</li>
+      <li><strong>i18n 覆盖不完整</strong>：目前仅翻译了核心 UI，放松课程步骤文案未翻译</li>
+      <li><strong>无后端服务</strong>：AI 建议基于规则引擎，尚未接入大模型 API</li>
+      <li><strong>无用户账号体系</strong>：无法跨设备同步和团队协作</li>
+      <li><strong>插件与主应用功能不完全同步</strong>：浏览器插件的黑科技功能简化版</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>7.4 下一步迭代计划</h3>
+    <table>
+      <tr><th>优先级</th><th>计划</th><th>预期时间</th></tr>
+      <tr><td>P0</td><td>接入大模型 API，让 AI 建议更智能（而非纯规则）</td><td>2 周</td></tr>
+      <tr><td>P1</td><td>添加云端同步（Firebase / Supabase），跨设备数据共享</td><td>3 周</td></tr>
+      <tr><td>P1</td><td>完成 i18n 全量翻译，支持更多语言（日语、韩语）</td><td>1 周</td></tr>
+      <tr><td>P2</td><td>发布到 Chrome / Edge 插件商店，正式上线</td><td>1 周</td></tr>
+      <tr><td>P2</td><td>添加更多放松课程（冥想、 stretching 全身）</td><td>2 周</td></tr>
+      <tr><td>P3</td><td>企业团队版：管理员看板 + 团队健康报告</td><td>4 周</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- Footer -->
+<div style="text-align:center;padding:48px 0 24px;color:var(--text3);font-size:13px;border-top:1px solid var(--border);margin-top:64px">
+  <p>CodeFuel — 程序员加油站 | AI 产品结课作业</p>
+  <p style="margin-top:4px">Built with TRAE AI IDE · VibeCoding · 2026</p>
+  <p style="margin-top:4px">GitHub: https://github.com/GoodTimeGGB/codefuel · MIT License</p>
+</div>
+
+</div>
+</body>
+</html>
